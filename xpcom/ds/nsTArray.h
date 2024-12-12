@@ -2435,7 +2435,7 @@ class nsTArray_Impl
   template <class Item>
   void AssignRange(index_type aStart, size_type aCount, const Item* aValues) {
     AssignRangeAlgorithm<
-        std::is_trivially_copy_constructible_v<Item>,
+        std::is_trivially_copyable_v<Item>,
         std::is_same_v<Item, value_type>>::implementation(Elements(), aStart,
                                                           aCount, aValues);
   }
