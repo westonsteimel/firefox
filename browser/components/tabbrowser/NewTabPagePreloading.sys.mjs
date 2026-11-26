@@ -12,7 +12,6 @@ import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
   BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
   E10SUtils: "resource://gre/modules/E10SUtils.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
@@ -32,11 +31,7 @@ export let NewTabPagePreloading = {
   },
 
   get enabled() {
-    return (
-      this.prefEnabled &&
-      this.newTabEnabled &&
-      !lazy.AboutNewTab.newTabURLOverridden
-    );
+    return false;
   },
 
   /**
@@ -195,11 +190,11 @@ XPCOMUtils.defineLazyPreferenceGetter(
   NewTabPagePreloading,
   "prefEnabled",
   "browser.newtab.preload",
-  true
+  false
 );
 XPCOMUtils.defineLazyPreferenceGetter(
   NewTabPagePreloading,
   "newTabEnabled",
   "browser.newtabpage.enabled",
-  true
+  false
 );

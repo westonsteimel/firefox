@@ -9,7 +9,6 @@ var { ExtensionParent } = ChromeUtils.importESModule(
 );
 
 ChromeUtils.defineESModuleGetters(this, {
-  AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
   ExtensionControlledPopup:
     "resource:///modules/ExtensionControlledPopup.sys.mjs",
   ExtensionSettingsStore:
@@ -34,12 +33,6 @@ ChromeUtils.defineLazyGetter(this, "newTabPopup", () => {
     learnMoreLink: "extension-home",
     preferencesLocation: "home-newtabOverride",
     preferencesEntrypoint: "addon-manage-newtab-override",
-    onObserverAdded() {
-      AboutNewTab.willNotifyUser = true;
-    },
-    onObserverRemoved() {
-      AboutNewTab.willNotifyUser = false;
-    },
     async beforeDisableAddon(popup, win) {
       // ExtensionControlledPopup will disable the add-on once this function completes.
       // Disabling an add-on should remove the tabs that it has open, but we want
@@ -56,7 +49,7 @@ ChromeUtils.defineLazyGetter(this, "newTabPopup", () => {
             await replaceUrlInTab(
               gBrowser,
               tab,
-              Services.io.newURI(AboutNewTab.newTabURL)
+              Services.io.newURI("about:home")
             );
             // Now that the New Tab is loading, try to open the popup again. This
             // will only open the popup if a new extension is controlling the New Tab.
@@ -85,7 +78,6 @@ function setNewTabURL(extensionId, url) {
     Services.prefs.clearUserPref(NEW_TAB_EXTENSION_CONTROLLED);
   }
   if (url) {
-    AboutNewTab.newTabURL = url;
   }
 }
 

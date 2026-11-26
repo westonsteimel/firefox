@@ -43,9 +43,6 @@ with Files("test/unit/test_LaterRun.js"):
 with Files("test/unit/test_SitePermissions.js"):
     BUG_COMPONENT = ("Firefox", "Site Permissions")
 
-with Files("AboutNewTab.sys.mjs"):
-    BUG_COMPONENT = ("Firefox", "New Tab Page")
-
 with Files("BrowserWindowTracker.sys.mjs"):
     BUG_COMPONENT = ("Firefox", "General")
 
@@ -109,7 +106,6 @@ BROWSER_CHROME_MANIFESTS += [
 XPCSHELL_TESTS_MANIFESTS += ["test/unit/xpcshell.toml"]
 
 EXTRA_JS_MODULES += [
-    "AboutNewTab.sys.mjs",
     "BrowserUIUtils.sys.mjs",
     "BrowserUsageTelemetry.sys.mjs",
     "BrowserWindowTracker.sys.mjs",

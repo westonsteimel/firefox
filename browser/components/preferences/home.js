@@ -81,36 +81,6 @@ var gHomePane = {
   },
 
   async syncFromNewTabPref() {
-    let menulist = document.getElementById("newTabMode");
-
-    // If the new tab url was changed to about:blank or about:newtab
-    if (
-      AboutNewTab.newTabURL === "about:newtab" ||
-      AboutNewTab.newTabURL === "about:blank" ||
-      AboutNewTab.newTabURL === BLANK_HOMEPAGE_URL
-    ) {
-      let newtabEnabledPref = Services.prefs.getBoolPref(
-        this.NEWTAB_ENABLED_PREF,
-        true
-      );
-      let newValue = newtabEnabledPref
-        ? this.HOME_MODE_FIREFOX_HOME
-        : this.HOME_MODE_BLANK;
-      if (newValue !== menulist.value) {
-        menulist.value = newValue;
-      }
-      menulist.disabled = Preferences.get(this.NEWTAB_ENABLED_PREF).locked;
-      // If change was triggered by installing an addon we need to update
-      // the value of the menulist to be that addon.
-    } else {
-      let selectedAddon = ExtensionSettingsStore.getSetting(
-        URL_OVERRIDES_TYPE,
-        NEW_TAB_KEY
-      );
-      if (selectedAddon && menulist.value !== selectedAddon.id) {
-        menulist.value = selectedAddon.id;
-      }
-    }
   },
 
   /**
@@ -179,8 +149,7 @@ var gHomePane = {
         }
         let setting = extensionOptions.find(o => o.id == addon.id);
         if (
-          (select.id === "homeMode" && setting.value == HomePage.get()) ||
-          (select.id === "newTabMode" && setting.value == AboutNewTab.newTabURL)
+          (select.id === "homeMode" && setting.value == HomePage.get())
         ) {
           select.value = addon.id;
         }
@@ -582,7 +551,6 @@ var gHomePane = {
     HomePage.reset();
     this._handleHomePageOverrides();
     Services.prefs.clearUserPref(this.NEWTAB_ENABLED_PREF);
-    AboutNewTab.resetNewTabURL();
   },
 
   onCustomHomePageChange(event) {
@@ -605,7 +573,6 @@ var gHomePane = {
       homeContentChanged ||
       HomePage.overridden ||
       newtabPref.hasUserValue ||
-      AboutNewTab.newTabURLOverridden ||
       extensionControlled
     );
   },

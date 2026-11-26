@@ -7,7 +7,6 @@
 "use strict";
 
 ChromeUtils.defineESModuleGetters(this, {
-  AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
 });
 
 var { ExtensionPreferencesManager } = ChromeUtils.importESModule(
@@ -357,7 +356,7 @@ this.browserSettings = class extends ExtensionAPI {
     let listener = () => {
       fire.async({
         levelOfControl: "not_controllable",
-        value: AboutNewTab.newTabURL,
+        value: "about:home",
       });
     };
     Services.obs.addObserver(listener, "newtab-url-changed");
@@ -460,7 +459,7 @@ this.browserSettings = class extends ExtensionAPI {
           // Name differs here to preserve this setting properly
           name: "newTabURL",
           callback() {
-            return AboutNewTab.newTabURL;
+            return "about:home";
           },
           storeType: "url_overrides",
           readOnly: true,

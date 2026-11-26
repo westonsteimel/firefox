@@ -1206,14 +1206,6 @@ interface nsIBitsCallback extends nsISupports {
   failureString(errorType: nsBitsErrorType, errorAction: nsBitsErrorAction, errorStage: nsBitsErrorStage, errorMessage: string): void;
 }
 
-// https://searchfox.org/mozilla-central/source/browser/components/newtab/nsIAboutNewTabService.idl
-
-interface nsIAboutNewTabService extends nsISupports {
-  readonly defaultURL: string;
-  aboutHomeChannel(aURI: nsIURI, aLoadInfo: nsILoadInfo): nsIChannel;
-  readonly welcomeURL: string;
-}
-
 // https://searchfox.org/mozilla-central/source/browser/components/nsIBrowserHandler.idl
 
 interface nsIBrowserHandler extends nsISupports {

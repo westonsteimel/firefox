@@ -157,12 +157,6 @@
     "events": ["update", "disable"],
     "paths": [["tabs"]]
   },
-  "topSites": {
-    "url": "chrome://browser/content/parent/ext-topSites.js",
-    "schema": "chrome://browser/content/schemas/top_sites.json",
-    "scopes": ["addon_parent"],
-    "paths": [["topSites"]]
-  },
   "urlOverrides": {
     "url": "chrome://browser/content/parent/ext-url-overrides.js",
     "schema": "chrome://browser/content/schemas/url_overrides.json",

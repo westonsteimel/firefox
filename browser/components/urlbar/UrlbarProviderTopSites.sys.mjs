@@ -16,7 +16,6 @@ import {
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
   TopSites: "resource:///modules/TopSites.sys.mjs",
   TOP_SITES_DEFAULT_ROWS: "resource://activity-stream/common/Reducers.sys.mjs",
@@ -146,8 +145,6 @@ class ProviderTopSites extends UrlbarProvider {
     let sites;
     if (Services.prefs.getBoolPref("browser.topsites.component.enabled")) {
       sites = await lazy.TopSites.getSites();
-    } else {
-      sites = lazy.AboutNewTab.getTopSites();
     }
 
     let instance = this.queryInstance;

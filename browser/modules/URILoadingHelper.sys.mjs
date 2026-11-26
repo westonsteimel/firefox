@@ -9,7 +9,6 @@ import { PrivateBrowsingUtils } from "resource://gre/modules/PrivateBrowsingUtil
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
   BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
 });
 
@@ -564,8 +563,7 @@ export const URILoadingHelper = {
       case "tab":
         focusUrlBar =
           !loadInBackground &&
-          w.isBlankPageURL(url) &&
-          !lazy.AboutNewTab.willNotifyUser;
+          w.isBlankPageURL(url)
 
         let tabUsedForLoad = w.gBrowser.addTab(url, {
           referrerInfo: params.referrerInfo,
