@@ -760,12 +760,12 @@ pref("browser.shopping.experience2023.enabled", false);
 // 0 means the user has not opted in or out.
 // 1 means the user has opted in.
 // 2 means the user has opted out.
-pref("browser.shopping.experience2023.optedIn", 0);
+pref("browser.shopping.experience2023.optedIn", 2);
 
 // Activates the new experimental shopping sidebar.
 // True by default. This is handled by ShoppingUtils.handleAutoActivateOnProduct
 // to auto-activate the sidebar for non-opted-in users up to 2 times.
-pref("browser.shopping.experience2023.active", true);
+pref("browser.shopping.experience2023.active", false);
 
 // Enables ad exposure telemetry for users opted in to the shopping experience:
 // when this pref is true, each time a product is analyzed, we record if an ad
@@ -783,10 +783,10 @@ pref("browser.shopping.experience2023.ads.enabled", false);
 // Activates the ad card in the shopping sidebar.
 // Unlike `browser.shopping.experience2023.ads.enabled`, this pref is controlled by users
 // using the visible toggle.
-pref("browser.shopping.experience2023.ads.userEnabled", true);
+pref("browser.shopping.experience2023.ads.userEnabled", false);
 
 // Saves if shopping survey is enabled.
-pref("browser.shopping.experience2023.survey.enabled", true);
+pref("browser.shopping.experience2023.survey.enabled", false);
 
 // Saves if shopping survey is seen.
 pref("browser.shopping.experience2023.survey.hasSeen", false);
@@ -800,7 +800,7 @@ pref("browser.shopping.experience2023.survey.pdpVisits", 0);
 pref("browser.shopping.experience2023.autoOpen.enabled", false);
 
 // Opens the shopping sidebar automatically when viewing a PDP.
-pref("browser.shopping.experience2023.autoOpen.userEnabled", true);
+pref("browser.shopping.experience2023.autoOpen.userEnabled", false);
 
 // Number of times the sidebar has been closed in a session
 pref("browser.shopping.experience2023.sidebarClosedCount", 0);
