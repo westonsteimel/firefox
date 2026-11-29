@@ -349,26 +349,6 @@ let JSWINDOWACTORS = {
     matches: ["about:tabcrashed*"],
   },
 
-  AboutWelcome: {
-    parent: {
-      esModuleURI: "resource:///actors/AboutWelcomeParent.sys.mjs",
-    },
-    child: {
-      esModuleURI: "resource:///actors/AboutWelcomeChild.sys.mjs",
-      events: {
-        // This is added so the actor instantiates immediately and makes
-        // methods available to the page js on load.
-        DOMDocElementInserted: {},
-      },
-    },
-    matches: ["about:welcome"],
-    remoteTypes: ["privilegedabout"],
-
-    // See Bug 1618306
-    // Remove this preference check when we turn on separate about:welcome for all users.
-    enablePreference: "browser.aboutwelcome.enabled",
-  },
-
   BackupUI: {
     parent: {
       esModuleURI: "resource:///actors/BackupUIParent.sys.mjs",
@@ -454,8 +434,6 @@ let JSWINDOWACTORS = {
     },
     matches: [
       "about:home",
-      "about:welcome",
-      "about:newtab",
       "about:privatebrowsing",
       "about:test-about-content-search-ui",
     ],
@@ -556,8 +534,6 @@ let JSWINDOWACTORS = {
     matches: [
       "about:asrouter",
       "about:home",
-      "about:newtab",
-      "about:welcome",
       "chrome://browser/content/syncedtabs/sidebar.xhtml",
       "chrome://browser/content/places/historySidebar.xhtml",
       "chrome://browser/content/places/bookmarksSidebar.xhtml",
@@ -773,8 +749,6 @@ let JSWINDOWACTORS = {
     matches: [
       "about:asrouter*",
       "about:home*",
-      "about:newtab*",
-      "about:welcome*",
       "about:privatebrowsing*",
     ],
     remoteTypes: ["privilegedabout"],
@@ -2814,13 +2788,6 @@ BrowserGlue.prototype = {
       },
 
       {
-        name: "BrowserGlue._maybeShowDefaultBrowserPrompt",
-        task: () => {
-          this._maybeShowDefaultBrowserPrompt();
-        },
-      },
-
-      {
         name: "BrowserGlue._monitorScreenshotsPref",
         task: () => {
           this._monitorScreenshotsPref();
@@ -4285,10 +4252,8 @@ BrowserGlue.prototype = {
         ["https://www.mozilla.org", "uitour"],
         ["https://support.mozilla.org", "uitour"],
         ["about:home", "uitour"],
-        ["about:newtab", "uitour"],
         ["https://addons.mozilla.org", "install"],
         ["https://support.mozilla.org", "remote-troubleshooting"],
-        ["about:welcome", "autoplay-media"],
       ].forEach(originInfo => {
         // Reset permission on the condition that it is set to
         // UNKNOWN_ACTION, we want to prevent resetting user
@@ -4493,54 +4458,6 @@ BrowserGlue.prototype = {
 
     // Update the migration version.
     Services.prefs.setIntPref("browser.migration.version", UI_VERSION);
-  },
-
-  async _showUpgradeDialog() {
-    const data = await lazy.OnboardingMessageProvider.getUpgradeMessage();
-    const { gBrowser } = lazy.BrowserWindowTracker.getTopWindow();
-
-    // We'll be adding a new tab open the tab-modal dialog in.
-    let tab;
-
-    const upgradeTabsProgressListener = {
-      onLocationChange(aBrowser) {
-        if (aBrowser === tab.linkedBrowser) {
-          lazy.setTimeout(() => {
-            // We're now far enough along in the load that we no longer have to
-            // worry about a call to onLocationChange triggering SubDialog.abort,
-            // so display the dialog
-            const config = {
-              type: "SHOW_SPOTLIGHT",
-              data,
-            };
-            lazy.SpecialMessageActions.handleAction(config, tab.linkedBrowser);
-
-            gBrowser.removeTabsProgressListener(upgradeTabsProgressListener);
-          }, 0);
-        }
-      },
-    };
-
-    // Make sure we're ready to show the dialog once onLocationChange gets
-    // called.
-    gBrowser.addTabsProgressListener(upgradeTabsProgressListener);
-
-    tab = gBrowser.addTrustedTab("about:home", {
-      relatedToCurrent: true,
-    });
-
-    gBrowser.selectedTab = tab;
-  },
-
-  async _maybeShowDefaultBrowserPrompt() {
-    await lazy.ASRouter.waitForInitialized;
-    lazy.ASRouter.sendTriggerMessage({
-      browser:
-        lazy.BrowserWindowTracker.getTopWindow()?.gBrowser.selectedBrowser,
-      // triggerId and triggerContext
-      id: "defaultBrowserCheck",
-      context: { willShowDefaultPrompt: false, source: "startup" },
-    });
   },
 
   /**
