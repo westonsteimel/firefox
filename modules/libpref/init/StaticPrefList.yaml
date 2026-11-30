@@ -11991,7 +11991,7 @@
 # 0=full URI, 1=scheme+host+port+path, 2=scheme+host+port.
 - name: network.http.referer.XOriginTrimmingPolicy
   type: uint32_t
-  value: 0
+  value: 2
   mirror: always
   do_not_use_directly: true
 
