@@ -3579,7 +3579,7 @@ pref("urlclassifier.blockedTable", "moztest-block-simple,mozplugin-block-digest2
 
 // Search service settings
 pref("browser.search.log", false);
-pref("browser.search.update", true);
+pref("browser.search.update", false);
 pref("browser.search.suggest.enabled", true);
 pref("browser.search.suggest.enabled.private", false);
 pref("browser.search.separatePrivateDefault", true);
