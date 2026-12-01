@@ -2391,9 +2391,9 @@ pref("signon.management.page.fileImport.enabled", true);
 // "offered"        - we have offered feature to user and they have not yet made a decision.
 // "enabled"        - user opted in to the feature.
 // "disabled"       - user opted out of the feature.
-pref("signon.firefoxRelay.feature", "available");
-pref("signon.management.page.breach-alerts.enabled", true);
-pref("signon.management.page.vulnerable-passwords.enabled", true);
+pref("signon.firefoxRelay.feature", "disabled");
+pref("signon.management.page.breach-alerts.enabled", false);
+pref("signon.management.page.vulnerable-passwords.enabled", false);
 pref("signon.management.page.sort", "name");
 // The utm_creative value is appended within the code (specific to the location on
 // where it is clicked). Be sure that if these two prefs are updated, that
