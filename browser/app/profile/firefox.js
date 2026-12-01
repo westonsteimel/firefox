@@ -1680,8 +1680,7 @@ pref("prompts.defaultModalType", 3);
 
 // Whether to use the discrete Top Sites component.
 pref("browser.topsites.component.enabled", false);
-
-pref("browser.topsites.useRemoteSetting", true);
+pref("browser.topsites.useRemoteSetting", false);
 // Fetch sponsored Top Sites from Mozilla Tiles Service (Contile)
 pref("browser.topsites.contile.enabled", false);
 pref("browser.topsites.contile.endpoint", "https://contile.services.mozilla.com/v1/tiles");
