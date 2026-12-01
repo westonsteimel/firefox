@@ -113,9 +113,9 @@
       "schema": 1745887776020
     },
     {
-      "globalDefault": "google",
+      "globalDefault": "ddg",
       "id": "f3891684-2348-4e7a-9765-0c5d2d0ab1b9",
-      "last_modified": 1702906502241,
+      "last_modified": 1796128518544,
       "recordType": "defaultEngines",
       "schema": 1702901837584,
       "specificDefaults": [
@@ -801,13 +801,7 @@
         "partnerCode": "ffab",
         "urls": {
           "search": {
-            "base": "https://duckduckgo.com/",
-            "params": [
-              {
-                "name": "t",
-                "value": "{partnerCode}"
-              }
-            ],
+            "base": "https://noai.duckduckgo.com/",
             "searchTermParamName": "q"
           },
           "suggestions": {
@@ -824,7 +818,7 @@
       },
       "id": "04e99a38-13ee-47d8-8aa4-64482b3dea99",
       "identifier": "ddg",
-      "last_modified": 1718719100285,
+      "last_modified": 1796128607927,
       "recordType": "engine",
       "schema": 1718698362015,
       "variants": [
@@ -8340,5 +8334,5 @@
       "schema": 1707824831520
     }
   ],
-  "timestamp": 1796118386255
+  "timestamp": 1796128673508
 }
