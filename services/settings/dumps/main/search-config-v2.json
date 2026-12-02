@@ -793,6 +793,57 @@
     {
       "base": {
         "aliases": [
+          "mojeek",
+          "m"
+        ],
+        "classification": "general",
+        "name": "Mojeek",
+        "partnerCode": "m",
+        "urls": {
+          "search": {
+            "base": "https://mojeek.com/",
+            "searchTermParamName": "q",
+	    "params": [
+		{
+		  "name": "t",
+		  "value": "40"
+		},
+		{
+		  "name": "sumt",
+		  "value": "0"
+		},
+		{
+		  "name": "sumb",
+		  "value": "0"
+		},
+		{
+		  "name": "hp",
+		  "value": "minimal"
+		},
+		{
+		  "name": "qss",
+		  "value": "DuckDuckGo,Ecosia,Google,Startpage"
+		}
+	    ]
+          }
+        }
+      },
+      "id": "21e1a30b-66f6-472a-b017-30fad26c6edd",
+      "identifier": "mojeek",
+      "last_modified": 1796253734718,
+      "recordType": "engine",
+      "schema": 1718698362015,
+      "variants": [
+        {
+          "environment": {
+            "allRegionsAndLocales": true
+          }
+        }
+      ]
+    },
+    {
+      "base": {
+        "aliases": [
           "duckduckgo",
           "ddg"
         ],
@@ -818,54 +869,14 @@
       },
       "id": "04e99a38-13ee-47d8-8aa4-64482b3dea99",
       "identifier": "ddg",
-      "last_modified": 1796128607927,
+      "last_modified": 1796253734718,
       "recordType": "engine",
       "schema": 1718698362015,
       "variants": [
         {
           "environment": {
             "allRegionsAndLocales": true
-          },
-          "subVariants": [
-            {
-              "environment": {
-                "channels": [
-                  "esr"
-                ]
-              },
-              "partnerCode": "ftsa",
-              "telemetrySuffix": "esr"
-            }
-          ]
-        },
-        {
-          "environment": {
-            "allRegionsAndLocales": true,
-            "applications": [
-              "firefox-android",
-              "focus-android"
-            ]
-          },
-          "partnerCode": "fpas"
-        },
-        {
-          "environment": {
-            "allRegionsAndLocales": true,
-            "applications": [
-              "firefox-ios",
-              "focus-ios"
-            ]
-          },
-          "partnerCode": "ffip"
-        },
-        {
-          "environment": {
-            "distributions": [
-              "mint-001"
-            ]
-          },
-          "partnerCode": "lm",
-          "telemetrySuffix": "lm"
+          }
         }
       ]
     },
@@ -8334,5 +8345,5 @@
       "schema": 1707824831520
     }
   ],
-  "timestamp": 1796128673508
+  "timestamp": 1796253966605
 }
