@@ -22,19 +22,13 @@ SearchTestUtils.init(this);
 const DEFAULT_ENGINE = {
   id: "basic",
   name: "basic",
-  loadPath: SearchUtils.newSearchConfigEnabled
-    ? "[app]basic@search.mozilla.org"
-    : "[addon]basic@search.mozilla.org",
-  submissionUrl: SearchUtils.newSearchConfigEnabled
-    ? "https://mochi.test:8888/browser/browser/components/search/test/browser/?foo=1&search="
-    : "https://mochi.test:8888/browser/browser/components/search/test/browser/?search=&foo=1",
+  loadPath: "[app]basic@search.mozilla.org",
+  submissionUrl: "https://mochi.test:8888/browser/browser/components/search/test/browser/?foo=1&search=",
 };
 const ALTERNATE_ENGINE = {
   id: "simple",
   name: "Simple Engine",
-  loadPath: SearchUtils.newSearchConfigEnabled
-    ? "[app]simple@search.mozilla.org"
-    : "[addon]simple@search.mozilla.org",
+  loadPath: "[app]simple@search.mozilla.org",
   submissionUrl: "https://example.com/?sourceId=Mozilla-search&search=",
 };
 const ALTERNATE2_ENGINE = {
@@ -103,11 +97,7 @@ add_setup(async function () {
   await SearchTestUtils.useMochitestEngines(searchExtensions);
 
   SearchTestUtils.useMockIdleService();
-  let response = await fetch(
-    SearchUtils.newSearchConfigEnabled
-      ? `resource://search-extensions/search-config-v2.json`
-      : `resource://search-extensions/engines.json`
-  );
+  let response = await fetch(`resource://search-extensions/search-config-v2.json`);
   let json = await response.json();
   await SearchTestUtils.updateRemoteSettingsConfig(json.data);
 

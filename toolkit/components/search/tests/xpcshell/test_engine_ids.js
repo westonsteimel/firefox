@@ -7,42 +7,6 @@
 
 "use strict";
 
-const CONFIG = [
-  {
-    webExtension: {
-      id: "engine@search.mozilla.org",
-      name: "Test search engine",
-      search_url: "https://www.google.com/search",
-      params: [
-        {
-          name: "q",
-          value: "{searchTerms}",
-        },
-        {
-          name: "channel",
-          condition: "purpose",
-          purpose: "contextmenu",
-          value: "rcs",
-        },
-        {
-          name: "channel",
-          condition: "purpose",
-          purpose: "keyword",
-          value: "fflb",
-        },
-      ],
-      suggest_url:
-        "https://suggestqueries.google.com/complete/search?output=firefox&client=firefox&q={searchTerms}",
-    },
-    appliesTo: [
-      {
-        included: { everywhere: true },
-        default: "yes",
-      },
-    ],
-  },
-];
-
 const CONFIG_V2 = [
   {
     recordType: "engine",
@@ -91,7 +55,7 @@ add_setup(async function () {
   await SearchTestUtils.useTestEngines(
     "data",
     null,
-    SearchUtils.newSearchConfigEnabled ? CONFIG_V2 : CONFIG
+    CONFIG_V2
   );
   await AddonTestUtils.promiseStartupManager();
   await Services.search.init();

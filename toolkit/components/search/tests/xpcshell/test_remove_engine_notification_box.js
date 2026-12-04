@@ -3,60 +3,6 @@
 
 "use strict";
 
-const CONFIG = [
-  {
-    // Engine initially default, but the defaults will be changed to engine-pref.
-    webExtension: {
-      id: "engine@search.mozilla.org",
-      name: "Test search engine",
-      search_url: "https://www.google.com/search",
-      params: [
-        {
-          name: "q",
-          value: "{searchTerms}",
-        },
-      ],
-    },
-    appliesTo: [
-      {
-        included: { everywhere: true },
-        default: "yes",
-      },
-      {
-        included: { regions: ["FR"] },
-        default: "no",
-      },
-    ],
-  },
-  {
-    // This will become defaults when region is changed to FR.
-    webExtension: {
-      id: "engine-pref@search.mozilla.org",
-      name: "engine-pref",
-      search_url: "https://www.google.com/search",
-      params: [
-        {
-          name: "q",
-          value: "{searchTerms}",
-        },
-      ],
-    },
-    appliesTo: [
-      {
-        included: { everywhere: true },
-      },
-      {
-        included: { regions: ["FR"] },
-        default: "yes",
-      },
-    ],
-  },
-];
-
-const CONFIG_UPDATED = CONFIG.filter(r =>
-  r.webExtension.id.startsWith("engine-pref")
-);
-
 const CONFIG_V2 = [
   {
     recordType: "engine",
@@ -161,7 +107,7 @@ add_setup(async function () {
   await SearchTestUtils.useTestEngines(
     "data",
     null,
-    SearchUtils.newSearchConfigEnabled ? CONFIG_V2 : CONFIG
+    CONFIG_V2
   );
   await AddonTestUtils.promiseStartupManager();
 
@@ -345,7 +291,7 @@ add_task(async function test_default_engine_changed_and_metadata_unchanged() {
 
   // Update config by removing the app default engine
   await setConfigToLoad(
-    SearchUtils.newSearchConfigEnabled ? CONFIG_V2_UPDATED : CONFIG_UPDATED
+    CONFIG_V2_UPDATED
   );
 
   await reloadEngines(structuredClone(userSettings));
@@ -394,7 +340,7 @@ add_task(async function test_app_default_engine_changed_on_start_up() {
 
   // Update config by removing the app default engine
   await setConfigToLoad(
-    SearchUtils.newSearchConfigEnabled ? CONFIG_V2_UPDATED : CONFIG_UPDATED
+    CONFIG_V2_UPDATED
   );
 
   await loadEngines(settings);
@@ -414,7 +360,7 @@ add_task(async function test_app_default_engine_change_start_up_still_exists() {
   settings.metaData.appDefaultEngine = "Test search engine";
 
   await setConfigToLoad(
-    SearchUtils.newSearchConfigEnabled ? CONFIG_V2 : CONFIG
+    CONFIG_V2
   );
 
   await loadEngines(settings);

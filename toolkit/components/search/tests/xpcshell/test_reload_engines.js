@@ -507,7 +507,7 @@ add_setup(async function () {
   await SearchTestUtils.useTestEngines(
     "data",
     null,
-    SearchUtils.newSearchConfigEnabled ? CONFIG_V2 : CONFIG
+    CONFIG_V2
   );
   await AddonTestUtils.promiseStartupManager();
 });
@@ -583,47 +583,27 @@ add_task(async function test_config_updated_engine_changes() {
   await reloadObserved;
   Services.obs.removeObserver(enginesObs, SearchUtils.TOPIC_ENGINE_MODIFIED);
 
-  if (SearchUtils.newSearchConfigEnabled) {
-    Assert.deepEqual(
-      enginesAdded,
-      ["engine-resourceicon-gd", "engine-reordered", "engine-same-name-gd"],
-      "Should have added the correct engines"
-    );
+  Assert.deepEqual(
+    enginesAdded,
+    ["engine-resourceicon-gd", "engine-reordered", "engine-same-name-gd"],
+    "Should have added the correct engines"
+  );
 
-    Assert.deepEqual(
-      enginesModified.sort(),
-      ["engine", "engine-chromeicon", "engine-pref"],
-      "Should have modified the expected engines"
-    );
+  Assert.deepEqual(
+    enginesModified.sort(),
+    ["engine", "engine-chromeicon", "engine-pref"],
+    "Should have modified the expected engines"
+  );
 
-    Assert.deepEqual(
-      enginesRemoved,
-      [
-        "engine-rel-searchform-purpose",
-        "engine-resourceicon",
-        "engine-same-name",
-      ],
-      "Should have removed the expected engine"
-    );
-  } else {
-    Assert.deepEqual(
-      enginesAdded,
-      ["engine-resourceicon-gd", "engine-reordered"],
-      "Should have added the correct engines"
-    );
-
-    Assert.deepEqual(
-      enginesModified.sort(),
-      ["engine", "engine-chromeicon", "engine-pref", "engine-same-name-gd"],
-      "Should have modified the expected engines"
-    );
-
-    Assert.deepEqual(
-      enginesRemoved,
-      ["engine-rel-searchform-purpose", "engine-resourceicon"],
-      "Should have removed the expected engine"
-    );
-  }
+  Assert.deepEqual(
+    enginesRemoved,
+    [
+      "engine-rel-searchform-purpose",
+      "engine-resourceicon",
+      "engine-same-name",
+    ],
+    "Should have removed the expected engine"
+  );
 
   const installedEngines = await Services.search.getAppProvidedEngines();
 
@@ -664,9 +644,7 @@ add_task(async function test_config_updated_engine_changes() {
   );
 
   const engineWithSameName = await Services.search.getEngineByName(
-    SearchUtils.newSearchConfigEnabled
-      ? "engine-same-name-gd"
-      : "engine-same-name"
+    "engine-same-name-gd"
   );
   Assert.equal(
     engineWithSameName.getSubmission("test").uri.spec,

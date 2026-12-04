@@ -115,20 +115,6 @@ support-files = [
 
 ["test_engine_multiple_alias.js"]
 
-["test_engine_old_selector.js"]
-
-["test_engine_old_selector_application.js"]
-
-["test_engine_old_selector_application_distribution.js"]
-skip-if = ["true"] # Will be permanently removed as part of bug 1870686
-
-["test_engine_old_selector_application_name.js"]
-skip-if = ["true"] # Will be permanently removed as part of bug 1870686
-
-["test_engine_old_selector_order.js"]
-
-["test_engine_old_selector_override.js"]
-
 ["test_engine_selector_defaults.js"]
 
 ["test_engine_selector_engine_orders.js"]
@@ -136,9 +122,6 @@ skip-if = ["true"] # Will be permanently removed as part of bug 1870686
 ["test_engine_selector_environment.js"]
 
 ["test_engine_selector_remote_override.js"]
-
-["test_engine_selector_remote_settings.js"]
-tags = "remotesettings searchmain"
 
 ["test_engine_selector_subvariants.js"]
 
@@ -270,10 +253,6 @@ support-files = [
 
 ["test_searchUrlDomain.js"]
 
-["test_search_config_v2_nimbus.js"]
-prefs = ["browser.search.newSearchConfig.enabled=false"]
-skip-if = ["true"] # Will be permanently removed as part of bug 1870686
-
 ["test_selectedEngine.js"]
 
 ["test_sendSubmissionURL.js"]
@@ -325,8 +304,6 @@ prefs = ["browser.search.newSearchConfig.enabled=true"]
 
 ["test_webextensions_migrate_to.js"]
 support-files = ["data/search-migration.json"]
-
-["test_webextensions_normandy_upgrade.js"]
 
 ["test_webextensions_startup_duplicate.js"]
 

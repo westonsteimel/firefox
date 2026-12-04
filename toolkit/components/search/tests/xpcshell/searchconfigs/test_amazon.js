@@ -40,24 +40,3 @@ add_setup(async function () {
 add_task(async function test_searchConfig_amazon() {
   await test.run();
 });
-
-add_task(
-  { skip_if: () => SearchUtils.newSearchConfigEnabled },
-  async function test_searchConfig_amazon_pre89() {
-    const version = "88.0";
-    AddonTestUtils.createAppInfo(
-      "xpcshell@tests.mozilla.org",
-      "XPCShell",
-      version,
-      version
-    );
-    // For pre-89, Amazon has a slightly different config.
-    let details = test._config.details.find(
-      d => d.telemetryId == "amazondotcom-us-adm"
-    );
-    details.telemetryId = "amazondotcom";
-    delete details.searchUrlCode;
-
-    await test.run();
-  }
-);

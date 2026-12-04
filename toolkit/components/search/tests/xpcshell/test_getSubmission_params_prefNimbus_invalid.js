@@ -14,7 +14,6 @@ const { NimbusFeatures } = ChromeUtils.importESModule(
   "resource://nimbus/ExperimentAPI.sys.mjs"
 );
 
-const baseURL = "https://www.google.com/search?q=foo";
 const baseURLSearchConfigV2 = "https://www.google.com/search?";
 
 let getVariableStub;
@@ -67,9 +66,7 @@ add_task(async function test_switch_to_good_nimbus_setting() {
   const engine = Services.search.getEngineByName("engine-pref");
   Assert.equal(
     engine.getSubmission("foo").uri.spec,
-    SearchUtils.newSearchConfigEnabled
-      ? baseURLSearchConfigV2 + "code=supergood%26id%3Dunique123456&q=foo"
-      : baseURL + "&code=supergood%26id%3Dunique123456",
+    baseURLSearchConfigV2 + "code=supergood%26id%3Dunique123456&q=foo",
     "Should have got the submission URL with the updated code"
   );
 });

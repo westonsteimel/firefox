@@ -137,17 +137,6 @@ export var SearchTestUtils = {
    *   An object that is a sinon stub for the configuration getter.
    */
   async useTestEngines(folder = "data", subFolder = null, configData = null) {
-    if (!lazy.SearchUtils.newSearchConfigEnabled) {
-      let url = `resource://test/${folder}/`;
-      if (subFolder) {
-        url += `${subFolder}/`;
-      }
-      let resProt = Services.io
-        .getProtocolHandler("resource")
-        .QueryInterface(Ci.nsIResProtocolHandler);
-      resProt.setSubstitution("search-extensions", Services.io.newURI(url));
-    }
-
     const settings = await lazy.RemoteSettings(lazy.SearchUtils.SETTINGS_KEY);
     if (configData) {
       return lazy.sinon.stub(settings, "get").returns(configData);
@@ -160,9 +149,7 @@ export var SearchTestUtils = {
         workDir.path,
         folder,
         subFolder ?? "",
-        lazy.SearchUtils.newSearchConfigEnabled
-          ? "search-config-v2.json"
-          : "engines.json"
+        "search-config-v2.json"
       );
 
     let response = await fetch(configFileName);
@@ -245,15 +232,13 @@ export var SearchTestUtils = {
       // we're ready to remove old search-config and use search-config-v2 for all
       // clients. The id in appProvidedSearchEngine should be changed to
       // engine.identifier.
-      if (lazy.SearchUtils.newSearchConfigEnabled) {
-        let identifierComponents = NON_SPLIT_ENGINE_IDS.includes(e.identifier)
-          ? [e.identifier]
-          : e.identifier.split("-");
+      let identifierComponents = NON_SPLIT_ENGINE_IDS.includes(e.identifier)
+        ? [e.identifier]
+        : e.identifier.split("-");
 
-        e.webExtension.locale =
-          identifierComponents.slice(1).join("-") || "default";
-        e.webExtension.id = identifierComponents[0] + "@search.mozilla.org";
-      }
+      e.webExtension.locale =
+        identifierComponents.slice(1).join("-") || "default";
+      e.webExtension.id = identifierComponents[0] + "@search.mozilla.org";
     }
 
     for (let config of engineConfigurations) {

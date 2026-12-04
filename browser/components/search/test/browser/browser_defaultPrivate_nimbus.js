@@ -92,7 +92,7 @@ add_setup(async () => {
 
   SearchTestUtils.useMockIdleService();
   await SearchTestUtils.updateRemoteSettingsConfig(
-    SearchUtils.newSearchConfigEnabled ? CONFIG_V2 : CONFIG_DEFAULT
+    CONFIG_V2
   );
 
   registerCleanupFunction(async () => {

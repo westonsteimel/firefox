@@ -87,7 +87,7 @@ async function setupSearchService() {
   await SearchTestUtils.useTestEngines(
     ".",
     null,
-    SearchUtils.newSearchConfigEnabled ? CONFIG_V2 : SEARCH_CONFIG
+    CONFIG_V2
   );
   await AddonTestUtils.promiseStartupManager();
   await Services.search.init();

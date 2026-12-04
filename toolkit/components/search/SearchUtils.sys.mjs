@@ -111,10 +111,6 @@ class LoadListener {
 }
 
 export var SearchUtils = {
-  // Permanently enable the new search configuration until we remove the old
-  // code as part of bug 1870686.
-  newSearchConfigEnabled: true,
-
   BROWSER_SEARCH_PREF,
 
   /**
@@ -130,25 +126,11 @@ export var SearchUtils = {
   SETTINGS_ALLOWLIST_KEY: "search-default-override-allowlist",
 
   /**
-   * This is the Remote Settings key for getting the older search engine
-   * configuration. Tests may use `SETTINGS_KEY` if they want to get the key
-   * for the current configuration according to the preference.
-   */
-  OLD_SETTINGS_KEY: "search-config",
-
-  /**
    * This is the Remote Settings key for getting the newer search engine
    * configuration. Tests may use `SETTINGS_KEY` if they want to get the key
    * for the current configuration according to the preference.
    */
   NEW_SETTINGS_KEY: "search-config-v2",
-
-  /**
-   * This is the Remote Settings key for getting the overrides for the
-   * older search engine configuration. Tests may use `SETTINGS_OVERRIDES_KEY`
-   * for the current configuration according to the preference.
-   */
-  OLD_SETTINGS_OVERRIDES_KEY: "search-config-overrides",
 
   /**
    * This is the Remote Settings key for getting the overrides for the
@@ -164,9 +146,7 @@ export var SearchUtils = {
    * @returns {string}
    */
   get SETTINGS_KEY() {
-    return SearchUtils.newSearchConfigEnabled
-      ? SearchUtils.NEW_SETTINGS_KEY
-      : SearchUtils.OLD_SETTINGS_KEY;
+    return SearchUtils.NEW_SETTINGS_KEY;
   },
 
   /**
@@ -176,9 +156,7 @@ export var SearchUtils = {
    * @returns {string}
    */
   get SETTINGS_OVERRIDES_KEY() {
-    return SearchUtils.newSearchConfigEnabled
-      ? SearchUtils.NEW_SETTINGS_OVERRIDES_KEY
-      : SearchUtils.OLD_SETTINGS_OVERRIDES_KEY;
+    return SearchUtils.NEW_SETTINGS_OVERRIDES_KEY;
   },
 
   /**

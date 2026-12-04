@@ -53,19 +53,6 @@ const params = [
   { name: "prefval", condition: "pref", pref: "code" },
 ];
 
-const CONFIG = [
-  {
-    webExtension: {
-      id: "test@search.mozilla.org",
-    },
-    appliesTo: [
-      {
-        included: { everywhere: true },
-        default: "yes",
-      },
-    ],
-  },
-];
 const CONFIG_V2 = [
   {
     recordType: "engine",
@@ -159,7 +146,7 @@ add_task(async function setup() {
   await SearchTestUtils.useTestEngines(
     "data",
     null,
-    SearchUtils.newSearchConfigEnabled ? CONFIG_V2 : CONFIG
+    CONFIG_V2
   );
   await Services.search.init();
   registerCleanupFunction(async () => {
@@ -198,9 +185,7 @@ add_task(async function test_extension_setting_moz_params() {
     ).uri.spec;
     equal(
       expectedURL,
-      SearchUtils.newSearchConfigEnabled
-        ? `https://example.com/?${p.name}=${p.value}&${paramStr}&q=test`
-        : `https://example.com/?q=test&${p.name}=${p.value}&${paramStr}`,
+      `https://example.com/?${p.name}=${p.value}&${paramStr}&q=test`,
       "search url is expected"
     );
   }
@@ -271,9 +256,7 @@ add_task(async function test_nimbus_params() {
     ).uri.spec;
     equal(
       expectedURL,
-      SearchUtils.newSearchConfigEnabled
-        ? `https://example.com/?${p.name}=${p.value}&${paramStr}&q=test`
-        : `https://example.com/?q=test&${p.name}=${p.value}&${paramStr}`,
+      `https://example.com/?${p.name}=${p.value}&${paramStr}&q=test`,
       "search url is expected"
     );
   }

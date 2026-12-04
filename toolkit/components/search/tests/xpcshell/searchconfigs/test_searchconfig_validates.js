@@ -5,8 +5,6 @@
 
 ChromeUtils.defineESModuleGetters(this, {
   JsonSchema: "resource://gre/modules/JsonSchema.sys.mjs",
-  SearchEngineSelectorOld:
-    "resource://gre/modules/SearchEngineSelectorOld.sys.mjs",
 });
 
 /**
@@ -120,32 +118,7 @@ add_setup(async function () {
   updateAppInfo({ ID: "{ec8030f7-c20a-464f-9b0e-13a3a9e97384}" });
 });
 
-add_task(async function test_search_config_validates_to_schema_v1() {
-  let selector = new SearchEngineSelectorOld(() => {});
-
-  await assertSearchConfigValidates({
-    collectionName: "search-config",
-    collectionData: await selector.getEngineConfiguration(),
-    getEntryId: entry => entry.webExtension.id,
-  });
-});
-
-add_task(async function test_search_config_override_validates_to_schema_v1() {
-  let selector = new SearchEngineSelectorOld(() => {});
-
-  await assertSearchConfigValidates({
-    collectionName: "search-config-overrides",
-    collectionData: await selector.getEngineConfigurationOverrides(),
-    getEntryId: entry => entry.telemetryId,
-  });
-});
-
-add_task(
-  { skip_if: () => !SearchUtils.newSearchConfigEnabled },
-  async function test_search_config_validates_to_schema() {
-    delete SearchUtils.newSearchConfigEnabled;
-    SearchUtils.newSearchConfigEnabled = true;
-
+add_task(async function test_search_config_validates_to_schema() {
     let selector = new SearchEngineSelector(() => {});
 
     await assertSearchConfigValidates({
@@ -170,12 +143,7 @@ add_task(
   }
 );
 
-add_task(
-  { skip_if: () => !SearchUtils.newSearchConfigEnabled },
-  async function test_search_config_valid_partner_codes() {
-    delete SearchUtils.newSearchConfigEnabled;
-    SearchUtils.newSearchConfigEnabled = true;
-
+add_task(async function test_search_config_valid_partner_codes() {
     let selector = new SearchEngineSelector(() => {});
 
     for (let entry of await selector.getEngineConfiguration()) {
@@ -196,9 +164,7 @@ add_task(
   }
 );
 
-add_task(
-  { skip_if: () => !SearchUtils.newSearchConfigEnabled },
-  async function test_search_config_override_validates_to_schema() {
+add_task(async function test_search_config_override_validates_to_schema() {
     let selector = new SearchEngineSelector(() => {});
 
     await assertSearchConfigValidates({
