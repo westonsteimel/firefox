@@ -234,7 +234,10 @@ static guint mai_util_add_key_event_listener(AtkKeySnoopFunc listener,
   // If we have no registered event listeners then we need to (re)install the
   // key event snooper.
   if (g_hash_table_size(sKey_listener_list) == 0) {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
     sKey_snooper_id = gtk_key_snooper_install(mai_key_snooper, data);
+#pragma clang diagnostic pop
   }
 
   AtkKeySnoopFuncPointer atkKeySnoop;
@@ -254,7 +257,10 @@ static void mai_util_remove_key_event_listener(guint remove_listener) {
 
   g_hash_table_remove(sKey_listener_list, GUINT_TO_POINTER(remove_listener));
   if (g_hash_table_size(sKey_listener_list) == 0) {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
     gtk_key_snooper_remove(sKey_snooper_id);
+#pragma clang diagnostic pop
   }
 }
 
