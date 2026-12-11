@@ -251,8 +251,7 @@ export class PlacesFeed {
     }
 
     // Pocket gives us a special reader URL to open their stories in
-    const urlToOpen =
-      action.data.type === "pocket" ? action.data.open_url : action.data.url;
+    const urlToOpen = action.data.url;
 
     try {
       let uri = Services.io.newURI(urlToOpen);

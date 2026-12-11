@@ -27,7 +27,6 @@ interface SuggestApiError {
 
 enum SuggestionProvider {
     "Amp",
-    "Pocket",
     "Wikipedia",
     "Amo",
     "Yelp",
@@ -52,12 +51,6 @@ interface Suggestion {
         string click_url,
         string raw_click_url,
         f64 score
-    );
-    Pocket(
-        string title,
-        string url,
-        f64 score,
-        boolean is_top_pick
     );
     Wikipedia(
         string title,

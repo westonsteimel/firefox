@@ -51,10 +51,7 @@ async function test_ntp_theme(theme, isBrightText) {
           doc.querySelector(".outer-wrapper")
         ).color,
         // We check the value of --newtab-link-primary-color directly because the
-        // elements on which it is applied are hard to test. It is most visible in
-        // the "learn more" link in the Pocket section. We cannot show the Pocket
-        // section since it hits the network, and the usual workarounds to change
-        // its backend only work in browser/. This variable is also used in
+        // elements on which it is applied are hard to test. This variable is also used in
         // the Edit Top Site modal, but showing/hiding that is very verbose and
         // would make this test almost unreadable.
         originalLinks: content

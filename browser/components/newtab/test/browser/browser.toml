@@ -32,8 +32,6 @@ https_first_disabled = true
 
 ["browser_customize_menu_render.js"]
 
-["browser_discovery_card.js"]
-
 ["browser_discovery_render.js"]
 
 ["browser_enabled_newtabpage.js"]
@@ -53,11 +51,7 @@ skip-if = ["verify"] # bug 1834620 - order of events not stable
 
 ["browser_newtab_header.js"]
 
-["browser_newtab_last_LinkMenu.js"]
-
 ["browser_newtab_overrides.js"]
-
-["browser_newtab_ping.js"]
 
 ["browser_newtab_towindow.js"]
 

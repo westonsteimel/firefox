@@ -28,7 +28,7 @@ version = "0.3"
 optional = true
 
 [dependencies.error-support-macros]
-path = "macros"
+path = "../error-support-macros"
 
 [dependencies.lazy_static]
 version = "1.4"

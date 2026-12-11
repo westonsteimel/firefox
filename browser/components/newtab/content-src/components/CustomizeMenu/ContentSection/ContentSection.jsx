@@ -60,10 +60,6 @@ export class ContentSection extends React.PureComponent {
       `TOP_SITES`,
       this.props.enabledSections.topSitesEnabled
     );
-    this.setDrawerMargin(
-      `TOP_STORIES`,
-      this.props.enabledSections.pocketEnabled
-    );
   }
 
   setDrawerMargin(drawerID, isOpen) {
@@ -71,8 +67,6 @@ export class ContentSection extends React.PureComponent {
 
     if (drawerID === `TOP_SITES`) {
       drawerRef = this.topSitesDrawerRef.current;
-    } else if (drawerID === `TOP_STORIES`) {
-      drawerRef = this.pocketDrawerRef.current;
     } else {
       return;
     }
@@ -94,7 +88,6 @@ export class ContentSection extends React.PureComponent {
     const {
       enabledSections,
       mayHaveSponsoredTopSites,
-      pocketRegion,
       mayHaveSponsoredStories,
       mayHaveRecentSaves,
       mayHaveWeather,
@@ -107,11 +100,9 @@ export class ContentSection extends React.PureComponent {
     } = this.props;
     const {
       topSitesEnabled,
-      pocketEnabled,
       highlightsEnabled,
       weatherEnabled,
       showSponsoredTopSitesEnabled,
-      showSponsoredPocketEnabled,
       showRecentSavesEnabled,
       topSitesRowsCount,
     } = enabledSections;
@@ -201,68 +192,6 @@ export class ContentSection extends React.PureComponent {
             </div>
           </div>
         </div>
-
-        {pocketRegion && (
-          <div id="pocket-section" className="section">
-            <label className="switch">
-              <moz-toggle
-                id="pocket-toggle"
-                pressed={pocketEnabled || null}
-                onToggle={this.onPreferenceSelect}
-                aria-describedby="custom-pocket-subtitle"
-                data-preference="feeds.section.topstories"
-                data-eventSource="TOP_STORIES"
-                data-l10n-id="newtab-custom-stories-toggle"
-                data-l10n-attrs="label, description"
-              />
-            </label>
-            <div>
-              {(mayHaveSponsoredStories || mayHaveRecentSaves) && (
-                <div className="more-info-pocket-wrapper">
-                  <div className="more-information" ref={this.pocketDrawerRef}>
-                    {mayHaveSponsoredStories && (
-                      <div className="check-wrapper" role="presentation">
-                        <input
-                          id="sponsored-pocket"
-                          className="sponsored-checkbox"
-                          disabled={!pocketEnabled}
-                          checked={showSponsoredPocketEnabled}
-                          type="checkbox"
-                          onChange={this.onPreferenceSelect}
-                          data-preference="showSponsored"
-                          data-eventSource="POCKET_SPOCS"
-                        />
-                        <label
-                          className="sponsored"
-                          htmlFor="sponsored-pocket"
-                          data-l10n-id="newtab-custom-pocket-sponsored"
-                        />
-                      </div>
-                    )}
-                    {mayHaveRecentSaves && (
-                      <div className="check-wrapper" role="presentation">
-                        <input
-                          id="recent-saves-pocket"
-                          className="sponsored-checkbox"
-                          disabled={!pocketEnabled}
-                          checked={showRecentSavesEnabled}
-                          type="checkbox"
-                          onChange={this.onPreferenceSelect}
-                          data-preference="showRecentSaves"
-                          data-eventSource="POCKET_RECENT_SAVES"
-                        />
-                        <label
-                          className="sponsored"
-                          htmlFor="recent-saves-pocket"
-                          data-l10n-id="newtab-custom-pocket-show-recent-saves"
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
         )}
 
         <div id="recent-section" className="section">
@@ -294,23 +223,6 @@ export class ContentSection extends React.PureComponent {
             </label>
           </div>
         )}
-
-        {pocketRegion &&
-          mayHaveSponsoredStories &&
-          spocMessageVariant === "variant-c" && (
-            <div className="sponsored-content-info">
-              <div className="icon icon-help"></div>
-              <div>
-                Sponsored content supports our mission to build a better web.{" "}
-                <SafeAnchor
-                  dispatch={this.props.dispatch}
-                  url="https://support.mozilla.org/kb/pocket-sponsored-stories-new-tabs"
-                >
-                  Find out how
-                </SafeAnchor>
-              </div>
-            </div>
-          )}
 
         <span className="divider" role="separator"></span>
 

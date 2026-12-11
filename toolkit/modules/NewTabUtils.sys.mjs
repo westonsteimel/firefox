@@ -786,7 +786,7 @@ var ActivityStreamProvider = {
       aLinks = aLinks.filter(
         link =>
           !BlockedLinks.isBlocked(
-            link.pocket_id ? { url: link.open_url } : link
+            link
           )
       );
     }

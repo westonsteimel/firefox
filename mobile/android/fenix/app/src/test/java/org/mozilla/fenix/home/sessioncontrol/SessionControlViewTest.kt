@@ -9,8 +9,6 @@ import io.mockk.mockk
 import mozilla.components.feature.tab.collections.TabCollection
 import mozilla.components.feature.top.sites.TopSite
 import mozilla.components.service.nimbus.messaging.Message
-import mozilla.components.service.pocket.PocketStory
-import mozilla.components.service.pocket.PocketStory.PocketRecommendedStory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,13 +26,11 @@ class SessionControlViewTest {
         val expandedCollections = emptySet<Long>()
         val bookmarks = listOf(Bookmark())
         val historyMetadata = emptyList<RecentHistoryGroup>()
-        val pocketStories = emptyList<PocketStory>()
 
         every { settings.showTopSitesFeature } returns true
         every { settings.showRecentTabsFeature } returns true
         every { settings.showBookmarksHomeFeature } returns true
         every { settings.historyMetadataUIFeature } returns true
-        every { settings.showPocketRecommendationsFeature } returns true
 
         val results = normalModeAdapterItems(
             settings,
@@ -47,7 +43,6 @@ class SessionControlViewTest {
             false,
             showRecentSyncedTab = false,
             recentVisits = historyMetadata,
-            pocketStories = pocketStories,
         )
 
         assertTrue(results[0] is AdapterItem.TopPlaceholderItem)
@@ -64,14 +59,12 @@ class SessionControlViewTest {
         val expandedCollections = emptySet<Long>()
         val bookmarks = listOf(Bookmark())
         val historyMetadata = emptyList<RecentHistoryGroup>()
-        val pocketStories = emptyList<PocketStory>()
         val nimbusMessageCard: Message = mockk()
 
         every { settings.showTopSitesFeature } returns true
         every { settings.showRecentTabsFeature } returns true
         every { settings.showBookmarksHomeFeature } returns true
         every { settings.historyMetadataUIFeature } returns true
-        every { settings.showPocketRecommendationsFeature } returns true
 
         val results = normalModeAdapterItems(
             settings,
@@ -84,7 +77,6 @@ class SessionControlViewTest {
             false,
             showRecentSyncedTab = false,
             historyMetadata,
-            pocketStories,
         )
 
         assertTrue(results.contains(AdapterItem.NimbusMessageCard(nimbusMessageCard)))
@@ -98,13 +90,11 @@ class SessionControlViewTest {
         val expandedCollections = emptySet<Long>()
         val bookmarks = listOf<Bookmark>()
         val historyMetadata = emptyList<RecentHistoryGroup>()
-        val pocketStories = emptyList<PocketStory>()
 
         every { settings.showTopSitesFeature } returns true
         every { settings.showRecentTabsFeature } returns true
         every { settings.showBookmarksHomeFeature } returns true
         every { settings.historyMetadataUIFeature } returns true
-        every { settings.showPocketRecommendationsFeature } returns true
 
         val results = normalModeAdapterItems(
             settings,
@@ -117,7 +107,6 @@ class SessionControlViewTest {
             true,
             showRecentSyncedTab = false,
             historyMetadata,
-            pocketStories,
         )
 
         assertTrue(results[0] is AdapterItem.TopPlaceholderItem)
@@ -134,13 +123,11 @@ class SessionControlViewTest {
         val expandedCollections = emptySet<Long>()
         val bookmarks = listOf<Bookmark>()
         val historyMetadata = listOf(RecentHistoryGroup("title", emptyList()))
-        val pocketStories = emptyList<PocketStory>()
 
         every { settings.showTopSitesFeature } returns true
         every { settings.showRecentTabsFeature } returns true
         every { settings.showBookmarksHomeFeature } returns true
         every { settings.historyMetadataUIFeature } returns true
-        every { settings.showPocketRecommendationsFeature } returns true
 
         val results = normalModeAdapterItems(
             settings,
@@ -153,70 +140,12 @@ class SessionControlViewTest {
             false,
             showRecentSyncedTab = false,
             historyMetadata,
-            pocketStories,
         )
 
         assertTrue(results[0] is AdapterItem.TopPlaceholderItem)
         assertTrue(results[1] is AdapterItem.RecentVisitsHeader)
         assertTrue(results[2] is AdapterItem.RecentVisitsItems)
         assertTrue(results[3] is AdapterItem.CustomizeHomeButton)
-    }
-
-    @Test
-    fun `GIVEN pocket articles WHEN normalModeAdapterItems is called THEN add a customize home button`() {
-        val settings: Settings = mockk()
-        val topSites = emptyList<TopSite>()
-        val collections = emptyList<TabCollection>()
-        val expandedCollections = emptySet<Long>()
-        val bookmarks = listOf<Bookmark>()
-        val historyMetadata = emptyList<RecentHistoryGroup>()
-        val pocketStories = listOf(PocketRecommendedStory("", "", "", "", "", 1, 1))
-
-        every { settings.showTopSitesFeature } returns true
-        every { settings.showRecentTabsFeature } returns true
-        every { settings.showBookmarksHomeFeature } returns true
-        every { settings.historyMetadataUIFeature } returns true
-        every { settings.showPocketRecommendationsFeature } returns true
-
-        val results = normalModeAdapterItems(
-            settings,
-            topSites,
-            collections,
-            expandedCollections,
-            bookmarks,
-            false,
-            null,
-            false,
-            showRecentSyncedTab = false,
-            historyMetadata,
-            pocketStories,
-            true,
-        )
-
-        assertTrue(results[0] is AdapterItem.TopPlaceholderItem)
-        assertTrue(results[1] is AdapterItem.PocketStoriesItem)
-        assertTrue(results[2] is AdapterItem.PocketCategoriesItem)
-        assertTrue(results[3] is AdapterItem.PocketRecommendationsFooterItem)
-        assertTrue(results[4] is AdapterItem.CustomizeHomeButton)
-
-        // When the first frame has not yet drawn don't add pocket.
-        val results2 = normalModeAdapterItems(
-            settings,
-            topSites,
-            collections,
-            expandedCollections,
-            bookmarks,
-            false,
-            null,
-            false,
-            showRecentSyncedTab = false,
-            historyMetadata,
-            pocketStories,
-            false,
-        )
-
-        assertTrue(results2[0] is AdapterItem.TopPlaceholderItem)
-        assertTrue(results2[1] is AdapterItem.BottomSpacer)
     }
 
     @Test
@@ -227,13 +156,11 @@ class SessionControlViewTest {
         val expandedCollections = emptySet<Long>()
         val bookmarks = listOf<Bookmark>()
         val historyMetadata = emptyList<RecentHistoryGroup>()
-        val pocketStories = emptyList<PocketStory>()
 
         every { settings.showTopSitesFeature } returns true
         every { settings.showRecentTabsFeature } returns true
         every { settings.showBookmarksHomeFeature } returns true
         every { settings.historyMetadataUIFeature } returns true
-        every { settings.showPocketRecommendationsFeature } returns true
 
         val results = normalModeAdapterItems(
             settings,
@@ -246,7 +173,6 @@ class SessionControlViewTest {
             false,
             showRecentSyncedTab = false,
             historyMetadata,
-            pocketStories,
         )
         assertEquals(results.size, 2)
         assertTrue(results[0] is AdapterItem.TopPlaceholderItem)
@@ -263,13 +189,11 @@ class SessionControlViewTest {
         val expandedCollections = emptySet<Long>()
         val bookmarks = listOf<Bookmark>(mockk())
         val historyMetadata = listOf<RecentHistoryGroup>(mockk())
-        val pocketStories = listOf<PocketStory>(mockk())
 
         every { settings.showTopSitesFeature } returns true
         every { settings.showRecentTabsFeature } returns true
         every { settings.showBookmarksHomeFeature } returns true
         every { settings.historyMetadataUIFeature } returns true
-        every { settings.showPocketRecommendationsFeature } returns true
         every { settings.enableComposeTopSites } returns false
 
         val results = normalModeAdapterItems(
@@ -283,7 +207,6 @@ class SessionControlViewTest {
             true,
             showRecentSyncedTab = true,
             historyMetadata,
-            pocketStories,
         )
 
         assertTrue(results[0] is AdapterItem.TopPlaceholderItem)

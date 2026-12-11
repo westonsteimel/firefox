@@ -41,13 +41,13 @@ version = "0.21"
 optional = true
 
 [dependencies.error-support]
-path = "../support/error"
+path = "../error-support"
 
 [dependencies.interrupt-support]
-path = "../support/interrupt"
+path = "../interrupt-support"
 
 [dependencies.rc_crypto]
-path = "../support/rc_crypto"
+path = "../rc_crypto"
 features = ["hawk"]
 optional = true
 
@@ -56,7 +56,7 @@ version = "1"
 features = ["derive"]
 
 [dependencies.sync-guid]
-path = "../support/guid"
+path = "../sync-guid"
 features = ["random"]
 
 [dependencies.url]

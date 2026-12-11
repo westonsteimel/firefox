@@ -2,8 +2,7 @@
 
 // Tests that:
 // 1. Top sites header is hidden and the topsites section is not collapsed on load.
-// 2. Pocket header and section are visible and not collapsed on load.
-// 3. Recent activity section and header are visible and not collapsed on load.
+// 2. Recent activity section and header are visible and not collapsed on load.
 test_newtab({
   test: async function test_render_customizeMenu() {
     // Top sites section
@@ -23,31 +22,6 @@ test_newtab({
 
     let isTopSitesCollapsed = topSitesSection.className.includes("collapsed");
     ok(!isTopSitesCollapsed, "Top sites should not be collapsed on load");
-
-    // Pocket section
-    await ContentTaskUtils.waitForCondition(
-      () =>
-        content.document.querySelector("section[data-section-id='topstories']"),
-      "Wait for the pocket section to load"
-    );
-
-    let pocketSection = content.document.querySelector(
-      "section[data-section-id='topstories']"
-    );
-    let isPocketSectionCollapsed =
-      pocketSection.className.includes("collapsed");
-    ok(
-      !isPocketSectionCollapsed,
-      "Pocket section should not be collapsed on load"
-    );
-
-    let pocketHeader = content.document.querySelector(
-      "section[data-section-id='topstories'] .section-title"
-    );
-    ok(
-      pocketHeader && !pocketHeader.style.visibility,
-      "Pocket header should be visible"
-    );
 
     // Highlights (Recent activity) section.
     await ContentTaskUtils.waitForCondition(

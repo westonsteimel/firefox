@@ -49,7 +49,6 @@ export async function getTopFrecentUrls(
  * Note:
  *   - Blocked URLs are excluded
  *   - Recent bookmarks are excluded
- *   - Recent "Save-to-Pocket" URLs are excluded
  *   - It would only return URLs if the page meta data is present. We can relax
  *     this in the future.
  *   - Multiple URLs may be returned for the same domain
@@ -64,7 +63,6 @@ export async function getMostRecentUrls(maxUrls) {
     ignoreBlocked: true,
     excludeBookmarks: true,
     excludeHistory: false,
-    excludePocket: true,
     withFavicons: false,
     numItems: maxUrls,
   };

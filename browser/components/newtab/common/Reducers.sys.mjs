@@ -49,11 +49,6 @@ export const INITIAL_STATE = {
     data: {},
   },
   Sections: [],
-  Pocket: {
-    isUserLoggedIn: null,
-    pocketCta: {},
-    waitingForSpoc: true,
-  },
   // This is the new pocket configurable layout state.
   DiscoveryStream: {
     // This is a JSON-parsed copy of the discoverystream.config pref value.

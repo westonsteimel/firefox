@@ -14,7 +14,6 @@ import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
-import mozilla.components.service.pocket.PocketStoriesService
 import mozilla.components.support.test.robolectric.testContext
 import org.junit.After
 import org.junit.Assert.assertFalse
@@ -39,7 +38,6 @@ internal class HomeSettingsFragmentTest {
     private lateinit var appSettings: Settings
     private lateinit var appPrefs: SharedPreferences
     private lateinit var appPrefsEditor: SharedPreferences.Editor
-    private lateinit var pocketService: PocketStoriesService
     private lateinit var appStore: AppStore
 
     @Before
@@ -55,10 +53,8 @@ internal class HomeSettingsFragmentTest {
         }
         every { any<Context>().settings() } returns appSettings
         appStore = mockk(relaxed = true)
-        pocketService = mockk(relaxed = true)
         every { any<Context>().components } returns mockk {
             every { appStore } returns this@HomeSettingsFragmentTest.appStore
-            every { core.pocketStoriesService } returns pocketService
         }
 
         homeSettingsFragment = HomeSettingsFragment()
@@ -70,78 +66,10 @@ internal class HomeSettingsFragmentTest {
         unmockkStatic("org.mozilla.fenix.ext.FragmentKt")
     }
 
-    @Test
-    fun `GIVEN the Pocket sponsored stories feature is disabled for the app WHEN accessing settings THEN the settings for it are not visible`() {
-        mockkObject(FeatureFlags) {
-            every { FeatureFlags.isPocketSponsoredStoriesFeatureEnabled(any()) } returns false
-
-            activateFragment()
-
-            assertFalse(getSponsoredStoriesPreference().isVisible)
-        }
-    }
-
-    @Test
-    fun `GIVEN the Pocket sponsored stories feature is enabled for the app WHEN accessing settings THEN the settings for it are visible`() {
-        mockkObject(FeatureFlags) {
-            every { FeatureFlags.isPocketSponsoredStoriesFeatureEnabled(any()) } returns true
-
-            activateFragment()
-
-            assertTrue(getSponsoredStoriesPreference().isVisible)
-        }
-    }
-
-    @Test
-    fun `GIVEN the Pocket sponsored stories preference is false WHEN accessing settings THEN the setting for it is unchecked`() {
-        every { appSettings.showPocketSponsoredStories } returns false
-
-        activateFragment()
-
-        assertFalse(getSponsoredStoriesPreference().isChecked)
-    }
-
-    @Test
-    fun `GIVEN the Pocket sponsored stories preference is true WHEN accessing settings THEN the setting for it is checked`() {
-        every { appSettings.showPocketSponsoredStories } returns true
-
-        activateFragment()
-
-        assertTrue(getSponsoredStoriesPreference().isChecked)
-    }
-
-    @Test
-    fun `GIVEN the setting for Pocket sponsored stories is unchecked WHEN tapping it THEN toggle it and start downloading stories`() {
-        activateFragment()
-
-        val result = getSponsoredStoriesPreference().callChangeListener(true)
-
-        assertTrue(result)
-        verify { appPrefsEditor.putBoolean(testContext.getString(R.string.pref_key_pocket_sponsored_stories), true) }
-        verify { pocketService.startPeriodicSponsoredStoriesRefresh() }
-    }
-
-    @Test
-    fun `GIVEN the setting for Pocket sponsored stories is checked WHEN tapping it THEN toggle it, delete Pocket profile and remove sponsored stories from showing`() {
-        activateFragment()
-
-        val result = getSponsoredStoriesPreference().callChangeListener(false)
-
-        assertTrue(result)
-        verify { appPrefsEditor.putBoolean(testContext.getString(R.string.pref_key_pocket_sponsored_stories), false) }
-        verify { pocketService.deleteProfile() }
-        verify { appStore.dispatch(AppAction.PocketSponsoredStoriesChange(emptyList())) }
-    }
-
     private fun activateFragment() {
         val activity = Robolectric.buildActivity(FragmentActivity::class.java).create().get()
         activity.supportFragmentManager.beginTransaction()
             .add(homeSettingsFragment, "HomeSettingFragmentTest")
             .commitNow()
     }
-
-    private fun getSponsoredStoriesPreference(): CheckBoxPreference =
-        homeSettingsFragment.findPreference(
-            homeSettingsFragment.getPreferenceKey(R.string.pref_key_pocket_sponsored_stories),
-        )!!
 }

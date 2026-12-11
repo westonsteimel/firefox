@@ -222,17 +222,6 @@
       }
     }
 
-    .more-info-top-wrapper,
-    .more-info-pocket-wrapper {
-      margin-inline-start: -2px;
-      overflow: hidden;
-
-      .more-information {
-        position: relative;
-        transition: margin-top 250ms $customize-menu-expand-bezier;
-      }
-    }
-
     .more-info-top-wrapper {
       .check-wrapper {
         margin-top: 10px;

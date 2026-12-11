@@ -39,12 +39,6 @@ pub enum Suggestion {
         raw_click_url: String,
         score: f64,
     },
-    Pocket {
-        title: String,
-        url: String,
-        score: f64,
-        is_top_pick: bool,
-    },
     Wikipedia {
         title: String,
         url: String,
@@ -93,13 +87,11 @@ impl Ord for Suggestion {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         let a_score = match self {
             Suggestion::Amp { score, .. }
-            | Suggestion::Pocket { score, .. }
             | Suggestion::Amo { score, .. } => score,
             _ => &DEFAULT_SUGGESTION_SCORE,
         };
         let b_score = match other {
             Suggestion::Amp { score, .. }
-            | Suggestion::Pocket { score, .. }
             | Suggestion::Amo { score, .. } => score,
             _ => &DEFAULT_SUGGESTION_SCORE,
         };
@@ -114,7 +106,6 @@ impl Suggestion {
     pub fn url(&self) -> Option<&str> {
         match self {
             Self::Amp { url, .. }
-            | Self::Pocket { url, .. }
             | Self::Wikipedia { url, .. }
             | Self::Amo { url, .. }
             | Self::Yelp { url, .. }
@@ -130,7 +121,6 @@ impl Suggestion {
     pub fn raw_url(&self) -> Option<&str> {
         match self {
             Self::Amp { raw_url: url, .. }
-            | Self::Pocket { url, .. }
             | Self::Wikipedia { url, .. }
             | Self::Amo { url, .. }
             | Self::Yelp { url, .. }

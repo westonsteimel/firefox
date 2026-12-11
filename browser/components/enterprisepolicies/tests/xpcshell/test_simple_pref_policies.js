@@ -624,7 +624,6 @@ const POLICIES_TESTS = [
   {
     policies: {
       FirefoxHome: {
-        Pocket: false,
         Locked: true,
       },
     },

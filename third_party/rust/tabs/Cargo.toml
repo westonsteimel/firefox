@@ -33,10 +33,10 @@ uniffi = "0.27.1"
 url = "2.1"
 
 [dependencies.error-support]
-path = "../support/error"
+path = "../error-support"
 
 [dependencies.interrupt-support]
-path = "../support/interrupt"
+path = "../interrupt-support"
 
 [dependencies.rusqlite]
 version = "0.31.0"
@@ -46,10 +46,10 @@ features = [
 ]
 
 [dependencies.sql-support]
-path = "../support/sql"
+path = "../sql-support"
 
 [dependencies.sync-guid]
-path = "../support/guid"
+path = "../sync-guid"
 features = ["random"]
 
 [dependencies.sync15]
@@ -57,7 +57,7 @@ path = "../sync15"
 features = ["sync-engine"]
 
 [dependencies.types]
-path = "../support/types"
+path = "../types"
 
 [dev-dependencies]
 tempfile = "3.1"
