@@ -74,26 +74,6 @@ test_newtab({
 
     Assert.ok(getSection("topsites"), "Shortcuts section is rendered");
 
-    // Test that clicking the pocket toggle will make the pocket section
-    // appear on the newtab page
-    //
-    // We waive XRay wrappers because we want to call the click()
-    // method defined on the toggle from this context.
-    let pocketSwitch = Cu.waiveXrays(
-      content.document.querySelector("#pocket-section moz-toggle")
-    );
-    Assert.ok(
-      !Services.prefs.getBoolPref(TOPSTORIES_PREF),
-      "Pocket pref is turned off"
-    );
-    Assert.ok(!getSection("topstories"), "Pocket section is not rendered");
-
-    sectionShownPromise = promiseSectionShown("topstories");
-    pocketSwitch.click();
-    await sectionShownPromise;
-
-    Assert.ok(getSection("topstories"), "Pocket section is rendered");
-
     // Test that clicking the recent activity toggle will make the
     // recent activity section appear on the newtab page.
     //

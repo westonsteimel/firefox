@@ -1162,9 +1162,6 @@ export class DiscoveryStreamFeed {
     if (item.score !== 0 && !item.score) {
       item.score = 1;
     }
-    if (this.personalized && personalizedByType) {
-      await this.recommendationProvider.calculateItemRelevanceScore(item);
-    }
     return item;
   }
 

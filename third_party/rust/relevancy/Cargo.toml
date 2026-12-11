@@ -37,10 +37,10 @@ uniffi = "0.27.1"
 url = "2.5"
 
 [dependencies.error-support]
-path = "../support/error"
+path = "../error-support"
 
 [dependencies.interrupt-support]
-path = "../support/interrupt"
+path = "../interrupt-support"
 
 [dependencies.remote_settings]
 path = "../remote_settings"
@@ -54,7 +54,7 @@ version = "1"
 features = ["derive"]
 
 [dependencies.sql-support]
-path = "../support/sql"
+path = "../sql-support"
 
 [build-dependencies.uniffi]
 version = "0.27.1"

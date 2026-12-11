@@ -67,11 +67,7 @@ export const selectLayoutRender = ({ state = {}, prefs = {} }) => {
     filterArray.push("TopSites");
   }
 
-  const pocketEnabled =
-    prefs["feeds.section.topstories"] && prefs["feeds.system.topstories"];
-  if (!pocketEnabled) {
-    filterArray.push(...DS_COMPONENTS);
-  }
+  filterArray.push(...DS_COMPONENTS);
 
   const placeholderComponent = component => {
     if (!component.feed) {

@@ -146,7 +146,7 @@ export const DSMessageFooter = props => {
   });
 
   // This case is specific and already displayed to the user elsewhere.
-  if (!dsMessageLabel || (saveToPocketCard && context_type === "pocket")) {
+  if (!dsMessageLabel) {
     return null;
   }
 

@@ -17,11 +17,10 @@ use sql_support::{open_database::open_database_with_flags, ConnExt};
 use crate::{
     config::{SuggestGlobalConfig, SuggestProviderConfig},
     keyword::full_keyword,
-    pocket::{split_keyword, KeywordConfidence},
     provider::SuggestionProvider,
     rs::{
         DownloadedAmoSuggestion, DownloadedAmpSuggestion, DownloadedAmpWikipediaSuggestion,
-        DownloadedMdnSuggestion, DownloadedPocketSuggestion, DownloadedWeatherData,
+        DownloadedMdnSuggestion,  DownloadedWeatherData,
         DownloadedWikipediaSuggestion, Record, SuggestRecordId,
     },
     schema::{clear_database, SuggestConnectionInitializer},
@@ -211,7 +210,6 @@ impl<'a> SuggestDao<'a> {
                     }
                     SuggestionProvider::Wikipedia => self.fetch_wikipedia_suggestions(query),
                     SuggestionProvider::Amo => self.fetch_amo_suggestions(query),
-                    SuggestionProvider::Pocket => self.fetch_pocket_suggestions(query),
                     SuggestionProvider::Yelp => self.fetch_yelp_suggestions(query),
                     SuggestionProvider::Mdn => self.fetch_mdn_suggestions(query),
                     SuggestionProvider::Weather => self.fetch_weather_suggestions(query),
@@ -514,79 +512,6 @@ impl<'a> SuggestDao<'a> {
         Ok(suggestions)
     }
 
-    /// Fetches Suggestions of type pocket provider that match the given query
-    pub fn fetch_pocket_suggestions(&self, query: &SuggestionQuery) -> Result<Vec<Suggestion>> {
-        let keyword_lowercased = &query.keyword.to_lowercase();
-        let (keyword_prefix, keyword_suffix) = split_keyword(keyword_lowercased);
-        let suggestions = self
-            .conn
-            .query_rows_and_then_cached(
-                r#"
-            SELECT
-              s.id,
-              MAX(k.rank) AS rank,
-              s.title,
-              s.url,
-              s.provider,
-              s.score,
-              k.confidence,
-              k.keyword_suffix
-            FROM
-              suggestions s
-            JOIN
-              prefix_keywords k
-              ON k.suggestion_id = s.id
-            WHERE
-              k.keyword_prefix = :keyword_prefix
-              AND (k.keyword_suffix BETWEEN :keyword_suffix AND :keyword_suffix || x'FFFF')
-              AND s.provider = :provider
-              AND NOT EXISTS (SELECT 1 FROM dismissed_suggestions WHERE url=s.url)
-            GROUP BY
-              s.id,
-              k.confidence
-            ORDER BY
-              s.score DESC,
-              rank DESC
-            "#,
-                named_params! {
-                    ":keyword_prefix": keyword_prefix,
-                    ":keyword_suffix": keyword_suffix,
-                    ":provider": SuggestionProvider::Pocket,
-                },
-                |row| -> Result<Option<Suggestion>> {
-                    let title = row.get("title")?;
-                    let raw_url = row.get::<_, String>("url")?;
-                    let score = row.get::<_, f64>("score")?;
-                    let confidence = row.get("confidence")?;
-                    let full_suffix = row.get::<_, String>("keyword_suffix")?;
-                    let suffixes_match = match confidence {
-                        KeywordConfidence::Low => full_suffix.starts_with(keyword_suffix),
-                        KeywordConfidence::High => full_suffix == keyword_suffix,
-                    };
-                    if suffixes_match {
-                        Ok(Some(Suggestion::Pocket {
-                            title,
-                            url: raw_url,
-                            score,
-                            is_top_pick: matches!(confidence, KeywordConfidence::High),
-                        }))
-                    } else {
-                        Ok(None)
-                    }
-                },
-            )?
-            .into_iter()
-            .flatten()
-            .take(
-                query
-                    .limit
-                    .and_then(|limit| usize::try_from(limit).ok())
-                    .unwrap_or(usize::MAX),
-            )
-            .collect();
-        Ok(suggestions)
-    }
-
     /// Fetches suggestions for MDN
     pub fn fetch_mdn_suggestions(&self, query: &SuggestionQuery) -> Result<Vec<Suggestion>> {
         let suggestions = self
@@ -829,65 +754,6 @@ impl<'a> SuggestDao<'a> {
                     keyword.keyword,
                     full_keyword_id,
                     keyword.rank,
-                )?;
-            }
-        }
-        Ok(())
-    }
-
-    /// Inserts all suggestions from a downloaded Pocket attachment into
-    /// the database.
-    pub fn insert_pocket_suggestions(
-        &mut self,
-        record_id: &SuggestRecordId,
-        suggestions: &[DownloadedPocketSuggestion],
-    ) -> Result<()> {
-        let mut suggestion_insert = SuggestionInsertStatement::new(self.conn)?;
-        for suggestion in suggestions {
-            self.scope.err_if_interrupted()?;
-            let suggestion_id = suggestion_insert.execute(
-                record_id,
-                &suggestion.title,
-                &suggestion.url,
-                suggestion.score,
-                SuggestionProvider::Pocket,
-            )?;
-            for ((rank, keyword), confidence) in suggestion
-                .high_confidence_keywords
-                .iter()
-                .enumerate()
-                .zip(std::iter::repeat(KeywordConfidence::High))
-                .chain(
-                    suggestion
-                        .low_confidence_keywords
-                        .iter()
-                        .enumerate()
-                        .zip(std::iter::repeat(KeywordConfidence::Low)),
-                )
-            {
-                let (keyword_prefix, keyword_suffix) = split_keyword(keyword);
-                self.conn.execute(
-                    "INSERT INTO prefix_keywords(
-                             keyword_prefix,
-                             keyword_suffix,
-                             confidence,
-                             rank,
-                             suggestion_id
-                         )
-                         VALUES(
-                             :keyword_prefix,
-                             :keyword_suffix,
-                             :confidence,
-                             :rank,
-                             :suggestion_id
-                         )",
-                    named_params! {
-                        ":keyword_prefix": keyword_prefix,
-                        ":keyword_suffix": keyword_suffix,
-                        ":confidence": confidence,
-                        ":rank": rank,
-                        ":suggestion_id": suggestion_id,
-                    },
                 )?;
             }
         }
@@ -1203,7 +1069,7 @@ impl<'a> FullKeywordInserter<'a> {
 //
 // This pattern is applicable for whenever we execute the same query repeatedly in a loop.
 // The impact scales with the number of loop iterations, which is why we currently don't do this
-// for providers like Mdn, Pocket, and Weather, which have relatively small number of records
+// for providers like Mdn, and Weather, which have relatively small number of records
 // compared to Amp/Wikipedia.
 
 struct SuggestionInsertStatement<'conn>(rusqlite::Statement<'conn>);

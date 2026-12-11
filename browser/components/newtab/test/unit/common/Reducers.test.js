@@ -624,26 +624,6 @@ describe("Reducers", () => {
       const nextState = Sections(undefined, { type: at.PLACES_LINKS_DELETED });
       assert.equal(nextState, INITIAL_STATE.Sections);
     });
-    it("should remove all removed pocket urls", () => {
-      const removeAction = {
-        type: at.DELETE_FROM_POCKET,
-        data: { pocket_id: 123 },
-      };
-      const newBlockState = Sections(oldState, removeAction);
-      newBlockState.forEach(section => {
-        assert.deepEqual(section.rows, [{ url: "www.other.url" }]);
-      });
-    });
-    it("should archive all archived pocket urls", () => {
-      const removeAction = {
-        type: at.ARCHIVE_FROM_POCKET,
-        data: { pocket_id: 123 },
-      };
-      const newBlockState = Sections(oldState, removeAction);
-      newBlockState.forEach(section => {
-        assert.deepEqual(section.rows, [{ url: "www.other.url" }]);
-      });
-    });
     it("should not update state for empty action.data on PLACES_BOOKMARK_ADDED", () => {
       const nextState = Sections(undefined, { type: at.PLACES_BOOKMARK_ADDED });
       assert.equal(nextState, INITIAL_STATE.Sections);
@@ -703,34 +683,6 @@ describe("Reducers", () => {
       assert.isUndefined(newRow.bookmarkGuid);
       assert.isUndefined(newRow.bookmarkTitle);
       assert.isUndefined(newRow.bookmarkDateCreated);
-
-      // old row is unchanged
-      assert.equal(oldRow, oldState[0].rows[1]);
-    });
-    it("should not update state for empty action.data on PLACES_SAVED_TO_POCKET", () => {
-      const nextState = Sections(undefined, {
-        type: at.PLACES_SAVED_TO_POCKET,
-      });
-      assert.equal(nextState, INITIAL_STATE.Sections);
-    });
-    it("should add a pocked item on PLACES_SAVED_TO_POCKET", () => {
-      const action = {
-        type: at.PLACES_SAVED_TO_POCKET,
-        data: {
-          url: "www.foo.bar",
-          pocket_id: 1234,
-          title: "Title for bar.com",
-        },
-      };
-      const nextState = Sections(oldState, action);
-      // check a section to ensure the correct url was saved to pocket
-      const [newRow, oldRow] = nextState[0].rows;
-
-      // new row has pocket data
-      assert.equal(newRow.url, action.data.url);
-      assert.equal(newRow.type, "pocket");
-      assert.equal(newRow.pocket_id, action.data.pocket_id);
-      assert.equal(newRow.title, action.data.title);
 
       // old row is unchanged
       assert.equal(oldRow, oldState[0].rows[1]);
@@ -804,58 +756,6 @@ describe("Reducers", () => {
       insertPinned(links, pinned);
 
       assert.equal(typeof pinned[0].isPinned, "undefined");
-    });
-  });
-  describe("Pocket", () => {
-    it("should return INITIAL_STATE by default", () => {
-      assert.equal(
-        Pocket(undefined, { type: "some_action" }),
-        INITIAL_STATE.Pocket
-      );
-    });
-    it("should set waitingForSpoc on a POCKET_WAITING_FOR_SPOC action", () => {
-      const state = Pocket(undefined, {
-        type: at.POCKET_WAITING_FOR_SPOC,
-        data: false,
-      });
-      assert.isFalse(state.waitingForSpoc);
-    });
-    it("should have undefined for initial isUserLoggedIn state", () => {
-      assert.isNull(Pocket(undefined, { type: "some_action" }).isUserLoggedIn);
-    });
-    it("should set isUserLoggedIn to false on a POCKET_LOGGED_IN with null", () => {
-      const state = Pocket(undefined, {
-        type: at.POCKET_LOGGED_IN,
-        data: null,
-      });
-      assert.isFalse(state.isUserLoggedIn);
-    });
-    it("should set isUserLoggedIn to false on a POCKET_LOGGED_IN with false", () => {
-      const state = Pocket(undefined, {
-        type: at.POCKET_LOGGED_IN,
-        data: false,
-      });
-      assert.isFalse(state.isUserLoggedIn);
-    });
-    it("should set isUserLoggedIn to true on a POCKET_LOGGED_IN with true", () => {
-      const state = Pocket(undefined, {
-        type: at.POCKET_LOGGED_IN,
-        data: true,
-      });
-      assert.isTrue(state.isUserLoggedIn);
-    });
-    it("should set pocketCta with correct object on a POCKET_CTA", () => {
-      const data = {
-        cta_button: "cta button",
-        cta_text: "cta text",
-        cta_url: "https://cta-url.com",
-        use_cta: true,
-      };
-      const state = Pocket(undefined, { type: at.POCKET_CTA, data });
-      assert.equal(state.pocketCta.ctaButton, data.cta_button);
-      assert.equal(state.pocketCta.ctaText, data.cta_text);
-      assert.equal(state.pocketCta.ctaUrl, data.cta_url);
-      assert.equal(state.pocketCta.useCta, data.use_cta);
     });
   });
   describe("Personalization", () => {
@@ -954,13 +854,6 @@ describe("Reducers", () => {
         data: { recentSaves: [1, 2, 3] },
       });
       assert.deepEqual(state.recentSavesData, [1, 2, 3]);
-    });
-    it("should set isUserLoggedIn with DISCOVERY_STREAM_POCKET_STATE_SET", () => {
-      const state = DiscoveryStream(undefined, {
-        type: at.DISCOVERY_STREAM_POCKET_STATE_SET,
-        data: { isUserLoggedIn: true },
-      });
-      assert.isTrue(state.isUserLoggedIn);
     });
     it("should set feeds as loaded with DISCOVERY_STREAM_FEEDS_UPDATE", () => {
       const state = DiscoveryStream(undefined, {
@@ -1179,172 +1072,6 @@ describe("Reducers", () => {
         type: at.DISCOVERY_STREAM_LINK_BLOCKED,
         data: { url: "https://foo.com" },
       };
-      const newState = DiscoveryStream(oldState, deleteAction);
-      assert.deepEqual(newState.spocs.data.spocs.items, [
-        { url: "test-spoc.com" },
-      ]);
-      assert.deepEqual(
-        newState.feeds.data["https://foo.com/feed1"].data.recommendations,
-        [{ url: "test.com" }]
-      );
-    });
-    it("should not update state for empty action.data on PLACES_SAVED_TO_POCKET", () => {
-      const newState = DiscoveryStream(undefined, {
-        type: at.PLACES_SAVED_TO_POCKET,
-      });
-      assert.equal(newState, INITIAL_STATE.DiscoveryStream);
-    });
-    it("should add pocket_id on PLACES_SAVED_TO_POCKET in both feeds and spocs", () => {
-      const oldState = {
-        feeds: {
-          data: {
-            "https://foo.com/feed1": {
-              data: {
-                recommendations: [
-                  { url: "https://foo.com" },
-                  { url: "test.com" },
-                ],
-              },
-            },
-          },
-          loaded: true,
-        },
-        spocs: {
-          data: {
-            spocs: {
-              items: [{ url: "https://foo.com" }, { url: "test-spoc.com" }],
-            },
-          },
-          placements: [{ name: "spocs" }],
-          loaded: true,
-        },
-      };
-      const action = {
-        type: at.PLACES_SAVED_TO_POCKET,
-        data: {
-          url: "https://foo.com",
-          pocket_id: 1234,
-          open_url: "https://foo-1234",
-        },
-      };
-
-      const newState = DiscoveryStream(oldState, action);
-
-      assert.lengthOf(newState.spocs.data.spocs.items, 2);
-      assert.equal(
-        newState.spocs.data.spocs.items[0].pocket_id,
-        action.data.pocket_id
-      );
-      assert.equal(
-        newState.spocs.data.spocs.items[0].open_url,
-        action.data.open_url
-      );
-      assert.isUndefined(newState.spocs.data.spocs.items[1].pocket_id);
-
-      assert.lengthOf(
-        newState.feeds.data["https://foo.com/feed1"].data.recommendations,
-        2
-      );
-      assert.equal(
-        newState.feeds.data["https://foo.com/feed1"].data.recommendations[0]
-          .pocket_id,
-        action.data.pocket_id
-      );
-      assert.equal(
-        newState.feeds.data["https://foo.com/feed1"].data.recommendations[0]
-          .open_url,
-        action.data.open_url
-      );
-      assert.isUndefined(
-        newState.feeds.data["https://foo.com/feed1"].data.recommendations[1]
-          .pocket_id
-      );
-    });
-    it("should not update state for empty action.data on DELETE_FROM_POCKET", () => {
-      const newState = DiscoveryStream(undefined, {
-        type: at.DELETE_FROM_POCKET,
-      });
-      assert.equal(newState, INITIAL_STATE.DiscoveryStream);
-    });
-    it("should remove site on DELETE_FROM_POCKET in both feeds and spocs", () => {
-      const oldState = {
-        feeds: {
-          data: {
-            "https://foo.com/feed1": {
-              data: {
-                recommendations: [
-                  { url: "https://foo.com", pocket_id: 1234 },
-                  { url: "test.com" },
-                ],
-              },
-            },
-          },
-          loaded: true,
-        },
-        spocs: {
-          data: {
-            spocs: {
-              items: [
-                { url: "https://foo.com", pocket_id: 1234 },
-                { url: "test-spoc.com" },
-              ],
-            },
-          },
-          loaded: true,
-          placements: [{ name: "spocs" }],
-        },
-      };
-      const deleteAction = {
-        type: at.DELETE_FROM_POCKET,
-        data: {
-          pocket_id: 1234,
-        },
-      };
-
-      const newState = DiscoveryStream(oldState, deleteAction);
-      assert.deepEqual(newState.spocs.data.spocs.items, [
-        { url: "test-spoc.com" },
-      ]);
-      assert.deepEqual(
-        newState.feeds.data["https://foo.com/feed1"].data.recommendations,
-        [{ url: "test.com" }]
-      );
-    });
-    it("should remove site on ARCHIVE_FROM_POCKET in both feeds and spocs", () => {
-      const oldState = {
-        feeds: {
-          data: {
-            "https://foo.com/feed1": {
-              data: {
-                recommendations: [
-                  { url: "https://foo.com", pocket_id: 1234 },
-                  { url: "test.com" },
-                ],
-              },
-            },
-          },
-          loaded: true,
-        },
-        spocs: {
-          data: {
-            spocs: {
-              items: [
-                { url: "https://foo.com", pocket_id: 1234 },
-                { url: "test-spoc.com" },
-              ],
-            },
-          },
-          loaded: true,
-          placements: [{ name: "spocs" }],
-        },
-      };
-      const deleteAction = {
-        type: at.ARCHIVE_FROM_POCKET,
-        data: {
-          pocket_id: 1234,
-        },
-      };
-
       const newState = DiscoveryStream(oldState, deleteAction);
       assert.deepEqual(newState.spocs.data.spocs.items, [
         { url: "test-spoc.com" },

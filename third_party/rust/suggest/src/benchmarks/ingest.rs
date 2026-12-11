@@ -70,7 +70,6 @@ pub fn all_benchmarks() -> Vec<(&'static str, IngestBenchmark)> {
             IngestBenchmark::new(SuggestRecordType::AmpWikipedia),
         ),
         ("amo", IngestBenchmark::new(SuggestRecordType::Amo)),
-        ("pocket", IngestBenchmark::new(SuggestRecordType::Pocket)),
         ("yelp", IngestBenchmark::new(SuggestRecordType::Yelp)),
         ("mdn", IngestBenchmark::new(SuggestRecordType::Mdn)),
         ("weather", IngestBenchmark::new(SuggestRecordType::Weather)),

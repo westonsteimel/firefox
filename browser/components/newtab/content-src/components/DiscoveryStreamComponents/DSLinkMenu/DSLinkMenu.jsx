@@ -10,21 +10,13 @@ import React from "react";
 export class DSLinkMenu extends React.PureComponent {
   render() {
     const { index, dispatch } = this.props;
-    let pocketMenuOptions = [];
     let TOP_STORIES_CONTEXT_MENU_OPTIONS = [
       "OpenInNewWindow",
       "OpenInPrivateWindow",
     ];
     if (!this.props.isRecentSave) {
-      if (this.props.pocket_button_enabled) {
-        pocketMenuOptions = this.props.saveToPocketCard
-          ? ["CheckDeleteFromPocket"]
-          : ["CheckSavedToPocket"];
-      }
       TOP_STORIES_CONTEXT_MENU_OPTIONS = [
         "CheckBookmark",
-        "CheckArchiveFromPocket",
-        ...pocketMenuOptions,
         "Separator",
         "OpenInNewWindow",
         "OpenInPrivateWindow",
@@ -52,7 +44,6 @@ export class DSLinkMenu extends React.PureComponent {
             shouldSendImpressionStats={true}
             userEvent={ac.DiscoveryStreamUserEvent}
             site={{
-              referrer: "https://getpocket.com/recommendations",
               title: this.props.title,
               type: this.props.type,
               url: this.props.url,

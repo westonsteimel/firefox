@@ -797,10 +797,6 @@ export class TelemetryFeed {
         this.saveSessionPerfData(au.getPortIdOfSender(action), action.data);
         break;
       case at.DISCOVERY_STREAM_IMPRESSION_STATS:
-        this.handleDiscoveryStreamImpressionStats(
-          au.getPortIdOfSender(action),
-          action.data
-        );
         break;
       case at.DISCOVERY_STREAM_USER_EVENT:
         this.handleDiscoveryStreamUserEvent(action);
@@ -989,34 +985,6 @@ export class TelemetryFeed {
         position,
       });
     }
-  }
-
-  /**
-   * Handle impression stats actions from Discovery Stream.
-   *
-   * @param {String} port  The session port with which this is associated
-   * @param {Object} data  The impression data structured as {source: "SOURCE", tiles: [{id: 123}]}
-   *
-   */
-  handleDiscoveryStreamImpressionStats(port, data) {
-    let session = this.sessions.get(port);
-
-    if (!session) {
-      throw new Error("Session does not exist.");
-    }
-
-    const { tiles } = data;
-    tiles.forEach(tile => {
-      Glean.pocket.impression.record({
-        newtab_visit_id: session.session_id,
-        is_sponsored: tile.type === "spoc",
-        position: tile.pos,
-        recommendation_id: tile.recommendation_id,
-        tile_id: tile.id,
-      });
-      if (tile.shim) {
-      }
-    });
   }
 
   /**

@@ -457,16 +457,6 @@ where
                         },
                     )?;
                 }
-                SuggestRecord::Pocket => {
-                    self.ingest_attachment(
-                        &SuggestRecordType::Pocket.last_ingest_meta_key(),
-                        dao,
-                        record,
-                        |dao, record_id, suggestions| {
-                            dao.insert_pocket_suggestions(record_id, suggestions)
-                        },
-                    )?;
-                }
                 SuggestRecord::Yelp => {
                     self.ingest_attachment(
                         &SuggestRecordType::Yelp.last_ingest_meta_key(),
@@ -1163,11 +1153,6 @@ mod tests {
                     "data-2",
                     json!([relay_amo(), multimatch_amo(),]),
                 )
-                .with_record(
-                    "pocket-suggestions",
-                    "data-3",
-                    json!([burnout_pocket(), multimatch_pocket(),]),
-                )
                 .with_record("yelp-suggestions", "data-4", json!([ramen_yelp(),]))
                 .with_record("yeld-suggestions", "data-4", json!([ramen_yelp(),]))
                 .with_record("mdn-suggestions", "data-5", json!([array_mdn(),]))
@@ -1191,7 +1176,6 @@ mod tests {
         assert_eq!(
             store.fetch_suggestions(SuggestionQuery::all_providers("multimatch")),
             vec![
-                multimatch_pocket_suggestion(true),
                 multimatch_amo_suggestion(),
                 multimatch_wiki_suggestion(),
             ]
@@ -1199,7 +1183,6 @@ mod tests {
         assert_eq!(
             store.fetch_suggestions(SuggestionQuery::all_providers("MultiMatch")),
             vec![
-                multimatch_pocket_suggestion(true),
                 multimatch_amo_suggestion(),
                 multimatch_wiki_suggestion(),
             ]
@@ -1207,7 +1190,6 @@ mod tests {
         assert_eq!(
             store.fetch_suggestions(SuggestionQuery::all_providers("multimatch").limit(2)),
             vec![
-                multimatch_pocket_suggestion(true),
                 multimatch_amo_suggestion(),
             ],
         );
@@ -1232,7 +1214,6 @@ mod tests {
                 vec![
                     SuggestionProvider::Amp,
                     SuggestionProvider::Amo,
-                    SuggestionProvider::Pocket,
                 ]
             )),
             vec![],
@@ -1273,26 +1254,6 @@ mod tests {
                 "soft",
                 vec![SuggestionProvider::Amp, SuggestionProvider::Wikipedia]
             )),
-            vec![],
-        );
-        assert_eq!(
-            store.fetch_suggestions(SuggestionQuery::pocket("soft")),
-            vec![burnout_suggestion(false),],
-        );
-        assert_eq!(
-            store.fetch_suggestions(SuggestionQuery::pocket("soft l")),
-            vec![burnout_suggestion(false),],
-        );
-        assert_eq!(
-            store.fetch_suggestions(SuggestionQuery::pocket("sof")),
-            vec![],
-        );
-        assert_eq!(
-            store.fetch_suggestions(SuggestionQuery::pocket("burnout women")),
-            vec![burnout_suggestion(true),],
-        );
-        assert_eq!(
-            store.fetch_suggestions(SuggestionQuery::pocket("burnout person")),
             vec![],
         );
         assert_eq!(
@@ -1583,20 +1544,6 @@ mod tests {
                         })),
                     ]),
                 )
-                .with_record(
-                    "pocket-suggestions",
-                    "data-3",
-                    json!([
-                        burnout_pocket().merge(json!({
-                            "lowConfidenceKeywords": ["work-life balance", "pocket wiki match"],
-                            "score": 0.05,
-                        })),
-                        multimatch_pocket().merge(json!({
-                            "highConfidenceKeywords": ["pocket wiki match"],
-                            "score": 0.88,
-                        })),
-                    ]),
-                )
                 .with_icon(los_pollos_icon())
                 .with_icon(good_place_eats_icon())
                 .with_icon(california_icon()),
@@ -1622,22 +1569,9 @@ mod tests {
         assert_eq!(
             store.fetch_suggestions(SuggestionQuery::all_providers("pocket wiki match")),
             vec![
-                multimatch_pocket_suggestion(true).with_score(0.88),
                 california_suggestion("pocket wiki match"),
                 burnout_suggestion(false).with_score(0.05),
             ]
-        );
-        assert_eq!(
-            store.fetch_suggestions(SuggestionQuery::all_providers("pocket wiki match").limit(1)),
-            vec![multimatch_pocket_suggestion(true).with_score(0.88),]
-        );
-        // test duplicate providers
-        assert_eq!(
-            store.fetch_suggestions(SuggestionQuery::with_providers(
-                "work-life balance",
-                vec![SuggestionProvider::Pocket, SuggestionProvider::Pocket],
-            )),
-            vec![burnout_suggestion(false).with_score(0.05),]
         );
 
         Ok(())
@@ -1737,7 +1671,7 @@ mod tests {
 
         let constraints = SuggestIngestionConstraints {
             max_suggestions: Some(100),
-            providers: Some(vec![SuggestionProvider::Amp, SuggestionProvider::Pocket]),
+            providers: Some(vec![SuggestionProvider::Amp]),
             ..SuggestIngestionConstraints::default()
         };
         store.ingest(constraints);
@@ -1768,12 +1702,6 @@ mod tests {
             assert_eq!(
                 dao.get_meta::<u64>(SuggestRecordType::Icon.last_ingest_meta_key().as_str())?,
                 Some(store.last_modified_timestamp())
-            );
-            // This should not have its last_modified_timestamp updated, since there were no pocket
-            // items to ingest
-            assert_eq!(
-                dao.get_meta::<u64>(SuggestRecordType::Pocket.last_ingest_meta_key().as_str())?,
-                None
             );
             // This should not have its last_modified_timestamp updated, since we did not ask to
             // ingest yelp items.
@@ -2100,13 +2028,6 @@ mod tests {
                     "amo-suggestions",
                     "amo-1",
                     json!([relay_amo().merge(json!({"keywords": ["cats"]})),]),
-                )
-                .with_record(
-                    "pocket-suggestions",
-                    "pocket-1",
-                    json!([burnout_pocket().merge(json!({
-                        "lowConfidenceKeywords": ["cats"],
-                    }))]),
                 )
                 .with_record(
                     "mdn-suggestions",

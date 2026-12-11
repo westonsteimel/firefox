@@ -43,7 +43,7 @@ expect-test = "1.4"
 mockito = "0.31"
 
 [dev-dependencies.viaduct-reqwest]
-path = "../support/viaduct-reqwest"
+path = "../viaduct-reqwest"
 
 [build-dependencies.uniffi]
 version = "0.27.1"

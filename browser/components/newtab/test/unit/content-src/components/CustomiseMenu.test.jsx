@@ -5,13 +5,11 @@ import React from "react";
 
 const DEFAULT_PROPS = {
   enabledSections: {
-    pocketEnabled: true,
     topSitesEnabled: true,
   },
   mayHaveSponsoredTopSites: true,
   mayHaveSponsoredStories: true,
   mayHaveWeather: true,
-  pocketRegion: true,
   dispatch: sinon.stub(),
   setPref: sinon.stub(),
 };
@@ -56,14 +54,6 @@ describe("ContentSection", () => {
     assert.equal(
       wrapper.find("#sponsored-shortcuts").prop("data-eventSource"),
       "SPONSORED_TOP_SITES"
-    );
-    assert.equal(
-      wrapper.find("#pocket-toggle").prop("data-eventSource"),
-      "TOP_STORIES"
-    );
-    assert.equal(
-      wrapper.find("#sponsored-pocket").prop("data-eventSource"),
-      "POCKET_SPOCS"
     );
     assert.equal(
       wrapper.find("#highlights-toggle").prop("data-eventSource"),

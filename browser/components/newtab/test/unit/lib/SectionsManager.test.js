@@ -13,7 +13,6 @@ const FAKE_ID = "FAKE_ID";
 const FAKE_OPTIONS = { icon: "FAKE_ICON", title: "FAKE_TITLE" };
 const FAKE_ROWS = [
   { url: "1.example.com", type: "bookmark" },
-  { url: "2.example.com", type: "pocket" },
   { url: "3.example.com", type: "history" },
 ];
 const FAKE_TRENDING_ROWS = [{ url: "bar", type: "trending" }];
@@ -45,7 +44,6 @@ describe("SectionsManager", () => {
       PlacesUtils: fakePlacesUtils,
       NimbusFeatures: {
         newtab: { getAllVariables: sandbox.stub() },
-        pocketNewtab: { getAllVariables: sandbox.stub() },
       },
     });
     // Redecorate SectionsManager to remove any listeners that have been added
@@ -331,17 +329,13 @@ describe("SectionsManager", () => {
       SectionsManager.updateSection("highlights", { rows: FAKE_ROWS }, false);
       const highlights = SectionsManager.sections.get("highlights").FAKE_ROWS;
 
-      // FAKE_ROWS was added in the following order: bookmark, pocket, history
+      // FAKE_ROWS was added in the following order: bookmark, history
       assert.deepEqual(
         highlights[0].contextMenuOptions,
         SectionsManager.CONTEXT_MENU_OPTIONS_FOR_HIGHLIGHT_TYPES.bookmark
       );
       assert.deepEqual(
         highlights[1].contextMenuOptions,
-        SectionsManager.CONTEXT_MENU_OPTIONS_FOR_HIGHLIGHT_TYPES.pocket
-      );
-      assert.deepEqual(
-        highlights[2].contextMenuOptions,
         SectionsManager.CONTEXT_MENU_OPTIONS_FOR_HIGHLIGHT_TYPES.history
       );
     });
@@ -369,7 +363,6 @@ describe("SectionsManager", () => {
       SectionsManager.CONTEXT_MENU_PREFS = { RemoveMe: "RemoveMe" };
       SectionsManager.CONTEXT_MENU_OPTIONS_FOR_HIGHLIGHT_TYPES = {
         bookmark: ["KeepMe", "RemoveMe"],
-        pocket: ["KeepMe", "RemoveMe"],
         history: ["KeepMe", "RemoveMe"],
       };
       SectionsManager.updateSection("highlights", { rows: FAKE_ROWS }, false);
@@ -528,7 +521,6 @@ describe("SectionsFeed", () => {
     globals = new GlobalOverrider();
     globals.set("NimbusFeatures", {
       newtab: { getAllVariables: sandbox.stub() },
-      pocketNewtab: { getAllVariables: sandbox.stub() },
     });
     storage = {
       get: sandbox.stub().resolves(),

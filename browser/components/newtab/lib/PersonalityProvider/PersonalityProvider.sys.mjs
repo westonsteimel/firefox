@@ -243,24 +243,6 @@ export class PersonalityProvider {
     }
   }
 
-  async calculateItemRelevanceScore(pocketItem) {
-    if (!this.initialized) {
-      return pocketItem.item_score || 1;
-    }
-    const itemRelevanceScore = await this.personalityProviderWorker.post(
-      "calculateItemRelevanceScore",
-      [pocketItem]
-    );
-    if (!itemRelevanceScore) {
-      return -1;
-    }
-    const { scorableItem, rankingVector } = itemRelevanceScore;
-    // Put the results on the item for debugging purposes.
-    pocketItem.scorableItem = scorableItem;
-    pocketItem.rankingVector = rankingVector;
-    return rankingVector.score;
-  }
-
   /**
    * Returns an object holding the personalization scores of this provider instance.
    */

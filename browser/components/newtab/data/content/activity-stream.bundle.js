@@ -1695,46 +1695,6 @@ const LinkMenuOptions = {
     }),
     userEvent: "UNPIN",
   }),
-  SaveToPocket: (site, index, eventSource = "CARDGRID") => ({
-    id: "newtab-menu-save-to-pocket",
-    icon: "pocket-save",
-    action: actionCreators.AlsoToMain({
-      type: actionTypes.SAVE_TO_POCKET,
-      data: {
-        site: { url: site.url, title: site.title },
-      },
-    }),
-    impression: actionCreators.ImpressionStats({
-      source: eventSource,
-      pocket: 0,
-      tiles: [
-        {
-          id: site.guid,
-          pos: index,
-          ...(site.shim && site.shim.save ? { shim: site.shim.save } : {}),
-        },
-      ],
-    }),
-    userEvent: "SAVE_TO_POCKET",
-  }),
-  DeleteFromPocket: site => ({
-    id: "newtab-menu-delete-pocket",
-    icon: "pocket-delete",
-    action: actionCreators.AlsoToMain({
-      type: actionTypes.DELETE_FROM_POCKET,
-      data: { pocket_id: site.pocket_id },
-    }),
-    userEvent: "DELETE_FROM_POCKET",
-  }),
-  ArchiveFromPocket: site => ({
-    id: "newtab-menu-archive-pocket",
-    icon: "pocket-archive",
-    action: actionCreators.AlsoToMain({
-      type: actionTypes.ARCHIVE_FROM_POCKET,
-      data: { pocket_id: site.pocket_id },
-    }),
-    userEvent: "ARCHIVE_FROM_POCKET",
-  }),
   EditTopSite: (site, index) => ({
     id: "newtab-menu-edit-topsites",
     icon: "edit",
@@ -1751,22 +1711,8 @@ const LinkMenuOptions = {
     site.isPinned
       ? LinkMenuOptions.UnpinTopSite(site)
       : LinkMenuOptions.PinTopSite(site, index),
-  CheckSavedToPocket: (site, index, source) =>
-    site.pocket_id
-      ? LinkMenuOptions.DeleteFromPocket(site)
-      : LinkMenuOptions.SaveToPocket(site, index, source),
   CheckBookmarkOrArchive: site =>
-    site.pocket_id
-      ? LinkMenuOptions.ArchiveFromPocket(site)
-      : LinkMenuOptions.CheckBookmark(site),
-  CheckArchiveFromPocket: site =>
-    site.pocket_id
-      ? LinkMenuOptions.ArchiveFromPocket(site)
-      : LinkMenuOptions.EmptyItem(),
-  CheckDeleteFromPocket: site =>
-    site.pocket_id
-      ? LinkMenuOptions.DeleteFromPocket(site)
-      : LinkMenuOptions.EmptyItem(),
+    LinkMenuOptions.CheckBookmark(site),
   OpenInPrivateWindow: (site, index, eventSource, isEnabled) =>
     isEnabled ? _OpenInPrivateWindow(site) : LinkMenuOptions.EmptyItem(),
   ChangeWeatherLocation: () => ({
@@ -2018,10 +1964,7 @@ class DSLinkMenu extends (external_React_default()).PureComponent {
     let pocketMenuOptions = [];
     let TOP_STORIES_CONTEXT_MENU_OPTIONS = ["OpenInNewWindow", "OpenInPrivateWindow"];
     if (!this.props.isRecentSave) {
-      if (this.props.pocket_button_enabled) {
-        pocketMenuOptions = this.props.saveToPocketCard ? ["CheckDeleteFromPocket"] : ["CheckSavedToPocket"];
-      }
-      TOP_STORIES_CONTEXT_MENU_OPTIONS = ["CheckBookmark", "CheckArchiveFromPocket", ...pocketMenuOptions, "Separator", "OpenInNewWindow", "OpenInPrivateWindow", "Separator", "BlockUrl", ...(this.props.showPrivacyInfo ? ["ShowPrivacyInfo"] : [])];
+      TOP_STORIES_CONTEXT_MENU_OPTIONS = ["CheckBookmark", "Separator", "OpenInNewWindow", "OpenInPrivateWindow", "Separator", "BlockUrl", ...(this.props.showPrivacyInfo ? ["ShowPrivacyInfo"] : [])];
     }
     const type = this.props.type || "DISCOVERY_STREAM";
     const title = this.props.title || this.props.source;
@@ -2402,10 +2345,6 @@ const cardContextTypes = {
     fluentID: "newtab-label-recommended",
     icon: "trending",
   },
-  pocket: {
-    fluentID: "newtab-label-saved",
-    icon: "pocket",
-  },
   download: {
     fluentID: "newtab-label-download",
     icon: "download",
@@ -2484,38 +2423,6 @@ function FeatureHighlight({
     className: "icon icon-dismiss",
     onClick: onDismissClick
   })));
-}
-;// CONCATENATED MODULE: ./content-src/components/DiscoveryStreamComponents/FeatureHighlight/SponsoredContentHighlight.jsx
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this file,
- * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
-
-
-
-function SponsoredContentHighlight({
-  position,
-  dispatch
-}) {
-  return /*#__PURE__*/external_React_default().createElement("div", {
-    className: "sponsored-content-highlight"
-  }, /*#__PURE__*/external_React_default().createElement(FeatureHighlight, {
-    position: position,
-    ariaLabel: "Sponsored content supports our mission to build a better web.",
-    title: "Sponsored content more info",
-    feature: "SPONSORED_CONTENT_INFO",
-    dispatch: dispatch,
-    message: /*#__PURE__*/external_React_default().createElement("span", null, "Sponsored content supports our mission to build a better web.", " ", /*#__PURE__*/external_React_default().createElement(SafeAnchor, {
-      dispatch: dispatch,
-      url: "https://support.mozilla.org/kb/pocket-sponsored-stories-new-tabs"
-    }, "Find out how")),
-    icon: /*#__PURE__*/external_React_default().createElement("div", {
-      className: "sponsored-message-icon"
-    }),
-    toggle: /*#__PURE__*/external_React_default().createElement("div", {
-      className: "icon icon-help"
-    })
-  }));
 }
 ;// CONCATENATED MODULE: external "ReactTransitionGroup"
 const external_ReactTransitionGroup_namespaceObject = ReactTransitionGroup;
@@ -2692,8 +2599,7 @@ class DSContextFooter extends (external_React_default()).PureComponent {
 const DSMessageFooter = props => {
   const {
     context,
-    context_type,
-    saveToPocketCard
+    context_type
   } = props;
   const dsMessageLabel = DSMessageLabel({
     context,
@@ -2701,7 +2607,7 @@ const DSMessageFooter = props => {
   });
 
   // This case is specific and already displayed to the user elsewhere.
-  if (!dsMessageLabel || saveToPocketCard && context_type === "pocket") {
+  if (!dsMessageLabel) {
     return null;
   }
   return /*#__PURE__*/external_React_default().createElement("div", {
@@ -2786,7 +2692,6 @@ const DefaultMeta = ({
   context_type,
   sponsor,
   sponsored_by_override,
-  saveToPocketCard,
   ctaButtonVariant,
   dispatch,
   spocMessageVariant
@@ -2816,8 +2721,7 @@ const DefaultMeta = ({
   spocMessageVariant: spocMessageVariant
 }), newSponsoredLabel && /*#__PURE__*/external_React_default().createElement(DSMessageFooter, {
   context_type: context_type,
-  context: null,
-  saveToPocketCard: saveToPocketCard
+  context: null
 }));
 class _DSCard extends (external_React_default()).PureComponent {
   constructor(props) {
@@ -3007,8 +2911,7 @@ class _DSCard extends (external_React_default()).PureComponent {
     }
     const {
       isRecentSave,
-      DiscoveryStream,
-      saveToPocketCard
+      DiscoveryStream
     } = this.props;
     let source = this.props.source || this.props.publisher;
     if (!source) {
@@ -3017,7 +2920,6 @@ class _DSCard extends (external_React_default()).PureComponent {
       } catch (e) {}
     }
     const {
-      pocketButtonEnabled,
       hideDescriptions,
       compactImages,
       imageGradient,
@@ -3101,7 +3003,6 @@ class _DSCard extends (external_React_default()).PureComponent {
       context_type: this.props.context_type,
       sponsor: this.props.sponsor,
       sponsored_by_override: this.props.sponsored_by_override,
-      saveToPocketCard: saveToPocketCard,
       ctaButtonVariant: ctaButtonVariant,
       dispatch: this.props.dispatch,
       spocMessageVariant: this.props.spocMessageVariant
@@ -3109,7 +3010,7 @@ class _DSCard extends (external_React_default()).PureComponent {
       className: "card-stp-button-hover-background"
     }, /*#__PURE__*/external_React_default().createElement("div", {
       className: "card-stp-button-position-wrapper"
-    }, saveToPocketCard && /*#__PURE__*/external_React_default().createElement((external_React_default()).Fragment, null, !this.props.flightId && stpButton()), /*#__PURE__*/external_React_default().createElement(DSLinkMenu, {
+    }, /*#__PURE__*/external_React_default().createElement((external_React_default()).Fragment, null, !this.props.flightId && stpButton()), /*#__PURE__*/external_React_default().createElement(DSLinkMenu, {
       id: this.props.id,
       index: this.props.pos,
       dispatch: this.props.dispatch,
@@ -3124,8 +3025,6 @@ class _DSCard extends (external_React_default()).PureComponent {
       showPrivacyInfo: !!this.props.flightId,
       onMenuUpdate: this.onMenuUpdate,
       onMenuShow: this.onMenuShow,
-      saveToPocketCard: saveToPocketCard,
-      pocket_button_enabled: pocketButtonEnabled,
       isRecentSave: isRecentSave
     }))));
   }
@@ -3677,9 +3576,6 @@ class _CardGrid extends (external_React_default()).PureComponent {
       hideDescriptions,
       DiscoveryStream
     } = this.props;
-    const {
-      saveToPocketCard
-    } = DiscoveryStream;
     const showRecentSaves = prefs.showRecentSaves && recentSavesEnabled;
     const isOnboardingExperienceDismissed = prefs[PREF_ONBOARDING_EXPERIENCE_DISMISSED];
     const recs = this.props.data.recommendations.slice(0, items);
@@ -3715,7 +3611,6 @@ class _CardGrid extends (external_React_default()).PureComponent {
         context_type: rec.context_type,
         bookmarkGuid: rec.bookmarkGuid,
         is_collection: this.props.is_collection,
-        saveToPocketCard: saveToPocketCard,
         ctaButtonSponsors: ctaButtonSponsors,
         ctaButtonVariant: ctaButtonVariant,
         spocMessageVariant: spocMessageVariant,
@@ -6869,20 +6764,7 @@ class TopSiteLink extends (external_React_default()).PureComponent {
       };
     }
     let impressionStats = null;
-    if (link.type === SPOC_TYPE) {
-      // Record impressions for Pocket tiles.
-      impressionStats = /*#__PURE__*/external_React_default().createElement(ImpressionStats_ImpressionStats, {
-        flightId: link.flightId,
-        rows: [{
-          id: link.id,
-          pos: link.pos,
-          shim: link.shim && link.shim.impression,
-          advertiser: title.toLocaleLowerCase()
-        }],
-        dispatch: this.props.dispatch,
-        source: TOP_SITES_SOURCE
-      });
-    } else if (isSponsored(link)) {
+    if (isSponsored(link)) {
       // Record impressions for non-Pocket sponsored tiles.
       impressionStats = /*#__PURE__*/external_React_default().createElement(TopSiteImpressionWrapper, {
         actionType: actionTypes.TOP_SITES_SPONSORED_IMPRESSION_STATS,
@@ -7032,45 +6914,7 @@ class TopSite extends (external_React_default()).PureComponent {
           }
         })
       }));
-      if (this.props.link.type === SPOC_TYPE) {
-        // Record a Pocket-specific click.
-        this.props.dispatch(actionCreators.ImpressionStats({
-          source: TOP_SITES_SOURCE,
-          click: 0,
-          tiles: [{
-            id: this.props.link.id,
-            pos: this.props.link.pos,
-            shim: this.props.link.shim && this.props.link.shim.click
-          }]
-        }));
-
-        // Record a click for a Pocket sponsored tile.
-        // This first event is for the shim property
-        // and is used by our ad service provider.
-        this.props.dispatch(actionCreators.DiscoveryStreamUserEvent({
-          event: "CLICK",
-          source: TOP_SITES_SOURCE,
-          action_position: this.props.link.pos,
-          value: {
-            card_type: "spoc",
-            tile_id: this.props.link.id,
-            shim: this.props.link.shim && this.props.link.shim.click
-          }
-        }));
-
-        // A second event is recoded for internal usage.
-        const title = this.props.link.label || this.props.link.hostname;
-        this.props.dispatch(actionCreators.OnlyToMain({
-          type: actionTypes.TOP_SITES_SPONSORED_IMPRESSION_STATS,
-          data: {
-            type: "click",
-            position: this.props.link.pos,
-            tile_id: this.props.link.id,
-            advertiser: title.toLocaleLowerCase(),
-            source: NEWTAB_SOURCE
-          }
-        }));
-      } else if (isSponsored(this.props.link)) {
+      if (isSponsored(this.props.link)) {
         // Record a click for a non-Pocket sponsored tile.
         const title = this.props.link.label || this.props.link.hostname;
         this.props.dispatch(actionCreators.OnlyToMain({
@@ -8015,30 +7859,18 @@ class Section extends (external_React_default()).PureComponent {
       isFirst,
       isLast
     } = this.props;
-    const waitingForSpoc = id === "topstories" && this.props.Pocket.waitingForSpoc;
     const maxCardsPerRow = compactCards ? CARDS_PER_ROW_COMPACT_WIDE : CARDS_PER_ROW_DEFAULT;
     const {
       numRows
     } = this;
     const maxCards = maxCardsPerRow * numRows;
     const maxCardsOnNarrow = CARDS_PER_ROW_DEFAULT * numRows;
-    const {
-      pocketCta,
-      isUserLoggedIn
-    } = Pocket || {};
-    const {
-      useCta
-    } = pocketCta || {};
 
-    // Don't display anything until we have a definitve result from Pocket,
-    // to avoid a flash of logged out state while we render.
-    const isPocketLoggedInDefined = isUserLoggedIn === true || isUserLoggedIn === false;
     const hasTopics = topics && !!topics.length;
-    const shouldShowPocketCta = id === "topstories" && useCta && isUserLoggedIn === false;
 
     // Show topics only for top stories and if it has loaded with topics.
     // The classs .top-stories-bottom-container ensures content doesn't shift as things load.
-    const shouldShowTopics = id === "topstories" && hasTopics && (useCta && isUserLoggedIn === true || !useCta && isPocketLoggedInDefined);
+    const shouldShowTopics = id === "topstories" && hasTopics;
 
     // We use topics to determine language support for read more.
     const shouldShowReadMore = read_more_endpoint && hasTopics;
@@ -8114,13 +7946,7 @@ class Section extends (external_React_default()).PureComponent {
       className: "wrapper-topics"
     }, /*#__PURE__*/external_React_default().createElement(Topics, {
       topics: this.props.topics
-    })), shouldShowPocketCta && /*#__PURE__*/external_React_default().createElement("div", {
-      className: "wrapper-cta"
-    }, /*#__PURE__*/external_React_default().createElement(PocketLoggedInCta, null)), /*#__PURE__*/external_React_default().createElement("div", {
-      className: "wrapper-more-recommendations"
-    }, shouldShowReadMore && /*#__PURE__*/external_React_default().createElement(MoreRecommendations, {
-      read_more_endpoint: read_more_endpoint
-    })))));
+    })), })))));
   }
 }
 Section.defaultProps = {
@@ -8132,7 +7958,6 @@ Section.defaultProps = {
 };
 const SectionIntl = (0,external_ReactRedux_namespaceObject.connect)(state => ({
   Prefs: state.Prefs,
-  Pocket: state.Pocket
 }))(Section);
 class _Sections extends (external_React_default()).PureComponent {
   renderSections() {
@@ -8865,18 +8690,6 @@ class _DiscoveryStreamBase extends (external_React_default()).PureComponent {
     let sectionTitle = message.header.title;
     let subTitle = "";
 
-    // If we're in one of these experiments, override the default message.
-    // For now this is English only.
-    if (message.essentialReadsHeader || message.editorsPicksHeader) {
-      learnMore = null;
-      subTitle = "Recommended By Pocket";
-      if (message.essentialReadsHeader) {
-        sectionTitle = "Today’s Essential Reads";
-      } else if (message.editorsPicksHeader) {
-        sectionTitle = "Editor’s Picks";
-      }
-    }
-
     // Render a DS-style TopSites then the rest if any in a collapsible section
     return /*#__PURE__*/external_React_default().createElement((external_React_default()).Fragment, null, this.props.DiscoveryStream.isPrivacyInfoModalVisible && /*#__PURE__*/external_React_default().createElement(DSPrivacyModal, {
       dispatch: this.props.dispatch
@@ -9342,7 +9155,6 @@ class ContentSection extends (external_React_default()).PureComponent {
       highlightsEnabled,
       weatherEnabled,
       showSponsoredTopSitesEnabled,
-      showSponsoredPocketEnabled,
       showRecentSavesEnabled,
       topSitesRowsCount
     } = enabledSections;
@@ -9415,57 +9227,6 @@ class ContentSection extends (external_React_default()).PureComponent {
       className: "sponsored",
       htmlFor: "sponsored-shortcuts",
       "data-l10n-id": "newtab-custom-sponsored-sites"
-    })))))), pocketRegion && /*#__PURE__*/external_React_default().createElement("div", {
-      id: "pocket-section",
-      className: "section"
-    }, /*#__PURE__*/external_React_default().createElement("label", {
-      className: "switch"
-    }, /*#__PURE__*/external_React_default().createElement("moz-toggle", {
-      id: "pocket-toggle",
-      pressed: pocketEnabled || null,
-      onToggle: this.onPreferenceSelect,
-      "aria-describedby": "custom-pocket-subtitle",
-      "data-preference": "feeds.section.topstories",
-      "data-eventSource": "TOP_STORIES",
-      "data-l10n-id": "newtab-custom-stories-toggle",
-      "data-l10n-attrs": "label, description"
-    })), /*#__PURE__*/external_React_default().createElement("div", null, (mayHaveSponsoredStories || mayHaveRecentSaves) && /*#__PURE__*/external_React_default().createElement("div", {
-      className: "more-info-pocket-wrapper"
-    }, /*#__PURE__*/external_React_default().createElement("div", {
-      className: "more-information",
-      ref: this.pocketDrawerRef
-    }, mayHaveSponsoredStories && /*#__PURE__*/external_React_default().createElement("div", {
-      className: "check-wrapper",
-      role: "presentation"
-    }, /*#__PURE__*/external_React_default().createElement("input", {
-      id: "sponsored-pocket",
-      className: "sponsored-checkbox",
-      disabled: !pocketEnabled,
-      checked: showSponsoredPocketEnabled,
-      type: "checkbox",
-      onChange: this.onPreferenceSelect,
-      "data-preference": "showSponsored",
-      "data-eventSource": "POCKET_SPOCS"
-    }), /*#__PURE__*/external_React_default().createElement("label", {
-      className: "sponsored",
-      htmlFor: "sponsored-pocket",
-      "data-l10n-id": "newtab-custom-pocket-sponsored"
-    })), mayHaveRecentSaves && /*#__PURE__*/external_React_default().createElement("div", {
-      className: "check-wrapper",
-      role: "presentation"
-    }, /*#__PURE__*/external_React_default().createElement("input", {
-      id: "recent-saves-pocket",
-      className: "sponsored-checkbox",
-      disabled: !pocketEnabled,
-      checked: showRecentSavesEnabled,
-      type: "checkbox",
-      onChange: this.onPreferenceSelect,
-      "data-preference": "showRecentSaves",
-      "data-eventSource": "POCKET_RECENT_SAVES"
-    }), /*#__PURE__*/external_React_default().createElement("label", {
-      className: "sponsored",
-      htmlFor: "recent-saves-pocket",
-      "data-l10n-id": "newtab-custom-pocket-show-recent-saves"
     })))))), /*#__PURE__*/external_React_default().createElement("div", {
       id: "recent-section",
       className: "section"
@@ -9492,14 +9253,7 @@ class ContentSection extends (external_React_default()).PureComponent {
       "data-eventSource": "WEATHER",
       "data-l10n-id": "newtab-custom-weather-toggle",
       "data-l10n-attrs": "label, description"
-    }))), pocketRegion && mayHaveSponsoredStories && spocMessageVariant === "variant-c" && /*#__PURE__*/external_React_default().createElement("div", {
-      className: "sponsored-content-info"
-    }, /*#__PURE__*/external_React_default().createElement("div", {
-      className: "icon icon-help"
-    }), /*#__PURE__*/external_React_default().createElement("div", null, "Sponsored content supports our mission to build a better web.", " ", /*#__PURE__*/external_React_default().createElement(SafeAnchor, {
-      dispatch: this.props.dispatch,
-      url: "https://support.mozilla.org/kb/pocket-sponsored-stories-new-tabs"
-    }, "Find out how"))), /*#__PURE__*/external_React_default().createElement("span", {
+    }))), "Find out how"))), /*#__PURE__*/external_React_default().createElement("span", {
       className: "divider",
       role: "separator"
     }), /*#__PURE__*/external_React_default().createElement("div", null, /*#__PURE__*/external_React_default().createElement("button", {
@@ -9571,7 +9325,6 @@ class _CustomizeMenu extends (external_React_default()).PureComponent {
       wallpapersEnabled: this.props.wallpapersEnabled,
       wallpapersV2Enabled: this.props.wallpapersV2Enabled,
       activeWallpaper: this.props.activeWallpaper,
-      pocketRegion: this.props.pocketRegion,
       mayHaveSponsoredTopSites: this.props.mayHaveSponsoredTopSites,
       mayHaveSponsoredStories: this.props.mayHaveSponsoredStories,
       mayHaveRecentSaves: this.props.DiscoveryStream.recentSavesEnabled,
@@ -10630,35 +10383,25 @@ class BaseContent extends (external_React_default()).PureComponent {
     const wallpapersEnabled = prefs["newtabWallpapers.enabled"];
     const wallpapersV2Enabled = prefs["newtabWallpapers.v2.enabled"];
     const weatherEnabled = prefs.showWeather;
-    const {
-      pocketConfig
-    } = prefs;
     const isDiscoveryStream = props.DiscoveryStream.config && props.DiscoveryStream.config.enabled;
     let filteredSections = props.Sections.filter(section => section.id !== "topstories");
     let spocMessageVariant = "";
-    if (props.App.locale?.startsWith("en-") && pocketConfig?.spocMessageVariant === "variant-c") {
-      spocMessageVariant = pocketConfig.spocMessageVariant;
-    }
-    const pocketEnabled = prefs["feeds.section.topstories"] && prefs["feeds.system.topstories"];
-    const noSectionsEnabled = !prefs["feeds.topsites"] && !pocketEnabled && filteredSections.filter(section => section.enabled).length === 0;
+    const noSectionsEnabled = !prefs["feeds.topsites"] && filteredSections.filter(section => section.enabled).length === 0;
     const searchHandoffEnabled = prefs["improvesearch.handoffToAwesomebar"];
     const enabledSections = {
       topSitesEnabled: prefs["feeds.topsites"],
-      pocketEnabled: prefs["feeds.section.topstories"],
       highlightsEnabled: prefs["feeds.section.highlights"],
       showSponsoredTopSitesEnabled: prefs.showSponsoredTopSites,
-      showSponsoredPocketEnabled: prefs.showSponsored,
       showRecentSavesEnabled: prefs.showRecentSaves,
       topSitesRowsCount: prefs.topSitesRows,
       weatherEnabled: prefs.showWeather
     };
-    const pocketRegion = prefs["feeds.system.topstories"];
     const mayHaveSponsoredStories = prefs["system.showSponsored"];
     const mayHaveWeather = prefs["system.showWeather"];
     const {
       mayHaveSponsoredTopSites
     } = prefs;
-    const outerClassName = ["outer-wrapper", isDiscoveryStream && pocketEnabled && "ds-outer-wrapper-search-alignment", isDiscoveryStream && "ds-outer-wrapper-breakpoint-override", prefs.showSearch && this.state.fixedSearch && !noSectionsEnabled && "fixed-search", prefs.showSearch && noSectionsEnabled && "only-search", prefs["logowordmark.alwaysVisible"] && "visible-logo"].filter(v => v).join(" ");
+    const outerClassName = ["outer-wrapper", isDiscoveryStream && "ds-outer-wrapper-search-alignment", isDiscoveryStream && "ds-outer-wrapper-breakpoint-override", prefs.showSearch && this.state.fixedSearch && !noSectionsEnabled && "fixed-search", prefs.showSearch && noSectionsEnabled && "only-search", prefs["logowordmark.alwaysVisible"] && "visible-logo"].filter(v => v).join(" ");
     if (wallpapersEnabled || wallpapersV2Enabled) {
       this.updateWallpaper();
     }
@@ -10673,7 +10416,6 @@ class BaseContent extends (external_React_default()).PureComponent {
       wallpapersEnabled: wallpapersEnabled,
       wallpapersV2Enabled: wallpapersV2Enabled,
       activeWallpaper: activeWallpaper,
-      pocketRegion: pocketRegion,
       mayHaveSponsoredTopSites: mayHaveSponsoredTopSites,
       mayHaveSponsoredStories: mayHaveSponsoredStories,
       mayHaveWeather: mayHaveWeather,

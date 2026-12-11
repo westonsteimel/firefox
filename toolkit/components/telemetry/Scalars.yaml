@@ -7254,7 +7254,7 @@ deletion.request:
     bug_numbers:
       - 1602064
     description: >
-      An identifier used by user interaction pings in Pocket/newtab and Messaging System.
+      An identifier used by user interaction pings in newtab and Messaging System.
     expires: never
     kind: string
     notification_emails:

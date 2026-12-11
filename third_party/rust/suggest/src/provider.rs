@@ -17,7 +17,6 @@ pub enum SuggestionProvider {
     Amp = 1,
     Wikipedia = 2,
     Amo = 3,
-    Pocket = 4,
     Yelp = 5,
     Mdn = 6,
     Weather = 7,
@@ -40,7 +39,6 @@ impl SuggestionProvider {
             Self::Amp,
             Self::Wikipedia,
             Self::Amo,
-            Self::Pocket,
             Self::Yelp,
             Self::Mdn,
             Self::Weather,
@@ -54,7 +52,6 @@ impl SuggestionProvider {
             1 => Some(SuggestionProvider::Amp),
             2 => Some(SuggestionProvider::Wikipedia),
             3 => Some(SuggestionProvider::Amo),
-            4 => Some(SuggestionProvider::Pocket),
             5 => Some(SuggestionProvider::Yelp),
             6 => Some(SuggestionProvider::Mdn),
             7 => Some(SuggestionProvider::Weather),
@@ -80,9 +77,6 @@ impl SuggestionProvider {
             }
             SuggestionProvider::Amo => {
                 vec![SuggestRecordType::Amo, SuggestRecordType::GlobalConfig]
-            }
-            SuggestionProvider::Pocket => {
-                vec![SuggestRecordType::Pocket, SuggestRecordType::GlobalConfig]
             }
             SuggestionProvider::Yelp => {
                 vec![

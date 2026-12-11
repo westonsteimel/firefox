@@ -40,10 +40,10 @@ thiserror = "1"
 uniffi = "0.27.1"
 
 [dependencies.error-support]
-path = "../support/error"
+path = "../error-support"
 
 [dependencies.interrupt-support]
-path = "../support/interrupt"
+path = "../interrupt-support"
 
 [dependencies.remote_settings]
 path = "../remote_settings"
@@ -60,7 +60,7 @@ version = "1"
 features = ["derive"]
 
 [dependencies.sql-support]
-path = "../support/sql"
+path = "../sql-support"
 
 [dependencies.tempfile]
 version = "3.2.0"
@@ -74,7 +74,7 @@ features = ["serde"]
 path = "../viaduct"
 
 [dependencies.viaduct-reqwest]
-path = "../support/viaduct-reqwest"
+path = "../viaduct-reqwest"
 optional = true
 
 [dev-dependencies]
@@ -87,7 +87,7 @@ version = "0.10"
 default-features = false
 
 [dev-dependencies.rc_crypto]
-path = "../support/rc_crypto"
+path = "../rc_crypto"
 
 [build-dependencies.uniffi]
 version = "0.27.1"

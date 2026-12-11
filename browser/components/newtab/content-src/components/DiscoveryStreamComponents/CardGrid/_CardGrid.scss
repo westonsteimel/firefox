@@ -78,56 +78,6 @@ $col4-header-font-size: 14;
     font-size: 13px;
     line-height: 19.5px;
   }
-
-  .icon-pocket {
-    @include dark-theme-only {
-      @media (forced-colors: active) {
-        fill: CurrentColor;
-      }
-
-      fill: var(--newtab-text-primary-color);
-    }
-
-    @media (forced-colors: active) {
-      fill: CurrentColor;
-    }
-
-    fill: $pocket-icon-fill;
-    margin-top: 3px;
-    margin-inline-end: 8px;
-    height: 22px;
-    width: 22px;
-    background-image: url('chrome://global/skin/icons/pocket.svg');
-
-    @media (min-width: $break-point-medium) {
-      margin-top: -5px;
-      margin-inline-start: -2px;
-      margin-inline-end: 15px;
-      height: 30px;
-      width: 30px;
-    }
-
-    background-size: contain;
-  }
-
-  .ds-onboarding-graphic {
-    background-image: image-set(url('chrome://activity-stream/content/data/content/assets/pocket-onboarding.avif'), url('chrome://activity-stream/content/data/content/assets/pocket-onboarding@2x.avif') 2x);
-    border-radius: 8px;
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
-    height: 120px;
-    width: 200px;
-    margin-top: 16px;
-    margin-bottom: 16px;
-    margin-inline-start: 54px;
-    flex-shrink: 0;
-    display: none;
-
-    @media (min-width: $break-point-large) {
-      display: block;
-    }
-  }
 }
 
 .ds-card-grid {

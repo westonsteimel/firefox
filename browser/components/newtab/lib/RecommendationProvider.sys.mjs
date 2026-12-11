@@ -210,15 +210,6 @@ export class RecommendationProvider {
     }
   }
 
-  async calculateItemRelevanceScore(item) {
-    if (this.provider) {
-      const scoreResult = await this.provider.calculateItemRelevanceScore(item);
-      if (scoreResult === 0 || scoreResult) {
-        item.score = scoreResult;
-      }
-    }
-  }
-
   teardown() {
     if (this.provider && this.provider.teardown) {
       // This removes any in memory listeners if available.

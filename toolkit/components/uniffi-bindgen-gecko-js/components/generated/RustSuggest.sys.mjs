@@ -1376,20 +1376,6 @@ Suggestion.Amp = class extends Suggestion{
             this.score = score;
         }
 }
-Suggestion.Pocket = class extends Suggestion{
-    constructor(
-        title,
-        url,
-        score,
-        isTopPick
-        ) {
-            super();
-            this.title = title;
-            this.url = url;
-            this.score = score;
-            this.isTopPick = isTopPick;
-        }
-}
 Suggestion.Wikipedia = class extends Suggestion{
     constructor(
         title,
@@ -1493,13 +1479,6 @@ export class FfiConverterTypeSuggestion extends FfiConverterArrayBuffer {
                     FfiConverterString.read(dataStream),
                     FfiConverterF64.read(dataStream)
                     );
-            case 2:
-                return new Suggestion.Pocket(
-                    FfiConverterString.read(dataStream),
-                    FfiConverterString.read(dataStream),
-                    FfiConverterF64.read(dataStream),
-                    FfiConverterBool.read(dataStream)
-                    );
             case 3:
                 return new Suggestion.Wikipedia(
                     FfiConverterString.read(dataStream),
@@ -1562,14 +1541,6 @@ export class FfiConverterTypeSuggestion extends FfiConverterArrayBuffer {
             FfiConverterString.write(dataStream, value.clickUrl);
             FfiConverterString.write(dataStream, value.rawClickUrl);
             FfiConverterF64.write(dataStream, value.score);
-            return;
-        }
-        if (value instanceof Suggestion.Pocket) {
-            dataStream.writeInt32(2);
-            FfiConverterString.write(dataStream, value.title);
-            FfiConverterString.write(dataStream, value.url);
-            FfiConverterF64.write(dataStream, value.score);
-            FfiConverterBool.write(dataStream, value.isTopPick);
             return;
         }
         if (value instanceof Suggestion.Wikipedia) {
@@ -1640,13 +1611,6 @@ export class FfiConverterTypeSuggestion extends FfiConverterArrayBuffer {
             totalSize += FfiConverterF64.computeSize(value.score);
             return totalSize;
         }
-        if (value instanceof Suggestion.Pocket) {
-            totalSize += FfiConverterString.computeSize(value.title);
-            totalSize += FfiConverterString.computeSize(value.url);
-            totalSize += FfiConverterF64.computeSize(value.score);
-            totalSize += FfiConverterBool.computeSize(value.isTopPick);
-            return totalSize;
-        }
         if (value instanceof Suggestion.Wikipedia) {
             totalSize += FfiConverterString.computeSize(value.title);
             totalSize += FfiConverterString.computeSize(value.url);
@@ -1702,7 +1666,6 @@ export class FfiConverterTypeSuggestion extends FfiConverterArrayBuffer {
 
 export const SuggestionProvider = {
     AMP: 1,
-    POCKET: 2,
     WIKIPEDIA: 3,
     AMO: 4,
     YELP: 5,
@@ -1718,8 +1681,6 @@ export class FfiConverterTypeSuggestionProvider extends FfiConverterArrayBuffer 
         switch (dataStream.readInt32()) {
             case 1:
                 return SuggestionProvider.AMP
-            case 2:
-                return SuggestionProvider.POCKET
             case 3:
                 return SuggestionProvider.WIKIPEDIA
             case 4:
@@ -1740,10 +1701,6 @@ export class FfiConverterTypeSuggestionProvider extends FfiConverterArrayBuffer 
     static write(dataStream, value) {
         if (value === SuggestionProvider.AMP) {
             dataStream.writeInt32(1);
-            return;
-        }
-        if (value === SuggestionProvider.POCKET) {
-            dataStream.writeInt32(2);
             return;
         }
         if (value === SuggestionProvider.WIKIPEDIA) {

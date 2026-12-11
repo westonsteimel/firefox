@@ -53,7 +53,6 @@ pub(crate) const DEFAULT_RECORDS_TYPES: [SuggestRecordType; 9] = [
     SuggestRecordType::Icon,
     SuggestRecordType::AmpWikipedia,
     SuggestRecordType::Amo,
-    SuggestRecordType::Pocket,
     SuggestRecordType::Yelp,
     SuggestRecordType::Mdn,
     SuggestRecordType::Weather,
@@ -168,8 +167,6 @@ pub(crate) enum SuggestRecord {
     AmpWikipedia,
     #[serde(rename = "amo-suggestions")]
     Amo,
-    #[serde(rename = "pocket-suggestions")]
-    Pocket,
     #[serde(rename = "yelp-suggestions")]
     Yelp,
     #[serde(rename = "mdn-suggestions")]
@@ -190,7 +187,6 @@ pub enum SuggestRecordType {
     Icon,
     AmpWikipedia,
     Amo,
-    Pocket,
     Yelp,
     Mdn,
     Weather,
@@ -205,7 +201,6 @@ impl From<SuggestRecord> for SuggestRecordType {
             SuggestRecord::AmpWikipedia => Self::AmpWikipedia,
             SuggestRecord::Icon => Self::Icon,
             SuggestRecord::Mdn => Self::Mdn,
-            SuggestRecord::Pocket => Self::Pocket,
             SuggestRecord::Weather(_) => Self::Weather,
             SuggestRecord::Yelp => Self::Yelp,
             SuggestRecord::GlobalConfig(_) => Self::GlobalConfig,
@@ -220,7 +215,6 @@ impl fmt::Display for SuggestRecordType {
             Self::Icon => write!(f, "icon"),
             Self::AmpWikipedia => write!(f, "data"),
             Self::Amo => write!(f, "amo-suggestions"),
-            Self::Pocket => write!(f, "pocket-suggestions"),
             Self::Yelp => write!(f, "yelp-suggestions"),
             Self::Mdn => write!(f, "mdn-suggestions"),
             Self::Weather => write!(f, "weather"),
@@ -429,17 +423,6 @@ pub(crate) struct DownloadedAmoSuggestion {
     pub number_of_ratings: i64,
     pub title: String,
     pub keywords: Vec<String>,
-    pub score: f64,
-}
-/// A Pocket suggestion to ingest from a Pocket Suggestion Attachment
-#[derive(Clone, Debug, Deserialize)]
-pub(crate) struct DownloadedPocketSuggestion {
-    pub url: String,
-    pub title: String,
-    #[serde(rename = "lowConfidenceKeywords")]
-    pub low_confidence_keywords: Vec<String>,
-    #[serde(rename = "highConfidenceKeywords")]
-    pub high_confidence_keywords: Vec<String>,
     pub score: f64,
 }
 /// A location sign for Yelp to ingest from a Yelp Attachment

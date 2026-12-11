@@ -10,7 +10,6 @@ mod config;
 mod db;
 mod error;
 mod keyword;
-pub mod pocket;
 mod provider;
 mod query;
 mod rs;
