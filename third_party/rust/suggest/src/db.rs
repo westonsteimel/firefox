@@ -46,6 +46,20 @@ pub(crate) enum ConnectionType {
     ReadWrite,
 }
 
+/// Split the keyword by the first whitespace into the prefix and the suffix.
+/// Return an empty string as the suffix if there is no whitespace.
+///
+/// # Examples
+///
+/// ```
+/// # use suggest::db::split_keyword;
+/// assert_eq!(split_keyword("foo"), ("foo", ""));
+/// assert_eq!(split_keyword("foo bar baz"), ("foo", "bar baz"));
+/// ```
+pub fn split_keyword(keyword: &str) -> (&str, &str) {
+    keyword.split_once(' ').unwrap_or((keyword, ""))
+}
+
 impl From<ConnectionType> for OpenFlags {
     fn from(type_: ConnectionType) -> Self {
         match type_ {
