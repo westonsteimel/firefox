@@ -21,15 +21,6 @@ description = "Manages sponsored and web suggestions for Firefox Suggest"
 readme = "README.md"
 license = "MPL-2.0"
 
-[[bin]]
-name = "debug_ingestion_sizes"
-required-features = ["benchmark_api"]
-
-[[bench]]
-name = "benchmark_all"
-harness = false
-required-features = ["benchmark_api"]
-
 [dependencies]
 anyhow = "1.0"
 chrono = "0.4"
@@ -73,10 +64,6 @@ features = ["serde"]
 [dependencies.viaduct]
 path = "../viaduct"
 
-[dependencies.viaduct-reqwest]
-path = "../viaduct-reqwest"
-optional = true
-
 [dev-dependencies]
 criterion = "0.5"
 expect-test = "1.4"
@@ -86,15 +73,6 @@ hex = "0.4"
 version = "0.10"
 default-features = false
 
-[dev-dependencies.rc_crypto]
-path = "../rc_crypto"
-
 [build-dependencies.uniffi]
 version = "0.27.1"
 features = ["build"]
-
-[features]
-benchmark_api = [
-    "tempfile",
-    "viaduct-reqwest",
-]

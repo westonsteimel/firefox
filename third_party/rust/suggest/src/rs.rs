@@ -49,7 +49,7 @@ pub(crate) const SUGGESTIONS_PER_ATTACHMENT: u64 = 200;
 
 /// A list of default record types to download if nothing is specified.
 /// This currently defaults to all of the record types.
-pub(crate) const DEFAULT_RECORDS_TYPES: [SuggestRecordType; 9] = [
+pub(crate) const DEFAULT_RECORDS_TYPES: [SuggestRecordType; 8] = [
     SuggestRecordType::Icon,
     SuggestRecordType::AmpWikipedia,
     SuggestRecordType::Amo,
