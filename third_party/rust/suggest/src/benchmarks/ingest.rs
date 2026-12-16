@@ -83,38 +83,3 @@ pub fn all_benchmarks() -> Vec<(&'static str, IngestBenchmark)> {
         ),
     ]
 }
-
-pub fn print_debug_ingestion_sizes() {
-    viaduct_reqwest::use_reqwest_backend();
-    let store = SuggestStoreInner::new(
-        "file:debug_ingestion_sizes?mode=memory&cache=shared",
-        RemoteSettingsWarmUpClient::new(),
-    );
-    store
-        .ingest(SuggestIngestionConstraints::default())
-        .unwrap();
-    let table_row_counts = store.table_row_counts();
-    let client = store.into_settings_client();
-    let total_attachment_size: usize = client
-        .get_records_responses
-        .lock()
-        .values()
-        .flat_map(|records| {
-            records.iter().map(|r| match &r.attachment_data {
-                Some(d) => d.len(),
-                None => 0,
-            })
-        })
-        .sum();
-
-    println!(
-        "Total attachment size: {}kb",
-        (total_attachment_size + 500) / 1000
-    );
-    println!();
-    println!("Database table row counts");
-    println!("-------------------------");
-    for (name, count) in table_row_counts {
-        println!("{name:30}: {count}");
-    }
-}
