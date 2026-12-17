@@ -5,7 +5,6 @@ const {
   Prefs,
   Dialog,
   Sections,
-  Pocket,
   Personalization,
   DiscoveryStream,
   Search,
@@ -372,7 +371,7 @@ describe("Reducers", () => {
         title: `Foo Bar ${i}`,
         initialized: false,
         rows: [
-          { url: "www.foo.bar", pocket_id: 123 },
+          { url: "www.foo.bar" },
           { url: "www.other.url" },
         ],
         order: i,
