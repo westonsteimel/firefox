@@ -1026,84 +1026,6 @@ export class TopSitesFeed {
     return fetch(...args);
   }
 
-  /**
-   * Fetch topsites spocs from the DiscoveryStream feed.
-   *
-   * @returns {Array} An array of sponsored tile objects.
-   */
-  fetchDiscoveryStreamSpocs() {
-    let sponsored = [];
-    const { DiscoveryStream } = this.store.getState();
-    if (DiscoveryStream) {
-      const discoveryStreamSpocs =
-        DiscoveryStream.spocs.data["sponsored-topsites"]?.items || [];
-      // Find the first component of a type and remove it from layout
-      const findSponsoredTopsitesPositions = name => {
-        for (const row of DiscoveryStream.layout) {
-          for (const component of row.components) {
-            if (component.placement?.name === name) {
-              return component.spocs.positions;
-            }
-          }
-        }
-        return null;
-      };
-
-      // Get positions from layout for now. This could be improved if we store position data in state.
-      const discoveryStreamSpocPositions =
-        findSponsoredTopsitesPositions("sponsored-topsites");
-
-      if (discoveryStreamSpocPositions?.length) {
-        function reformatImageURL(url, width, height) {
-          // Change the image URL to request a size tailored for the parent container width
-          // Also: force JPEG, quality 60, no upscaling, no EXIF data
-          // Uses Thumbor: https://thumbor.readthedocs.io/en/latest/usage.html
-          // For now we wrap this in single quotes because this is being used in a url() css rule, and otherwise would cause a parsing error.
-          return `'https://img-getpocket.cdn.mozilla.net/${width}x${height}/filters:format(jpeg):quality(60):no_upscale():strip_exif()/${encodeURIComponent(
-            url
-          )}'`;
-        }
-
-        // We need to loop through potential spocs and set their positions.
-        // If we run out of spocs or positions, we stop.
-        // First, we need to know which array is shortest. This is our exit condition.
-        const minLength = Math.min(
-          discoveryStreamSpocPositions.length,
-          discoveryStreamSpocs.length
-        );
-        // Loop until we run out of spocs or positions.
-        for (let i = 0; i < minLength; i++) {
-          const positionIndex = discoveryStreamSpocPositions[i].index;
-          const spoc = discoveryStreamSpocs[i];
-          const link = {
-            favicon: reformatImageURL(spoc.raw_image_src, 96, 96),
-            faviconSize: 96,
-            type: "SPOC",
-            label: spoc.title || spoc.sponsor,
-            title: spoc.title || spoc.sponsor,
-            url: spoc.url,
-            flightId: spoc.flight_id,
-            id: spoc.id,
-            guid: spoc.id,
-            shim: spoc.shim,
-            // For now we are assuming position based on intended position.
-            // Actual position can shift based on other content.
-            // We send the intended position in the ping.
-            pos: positionIndex,
-            // Set this so that SPOC topsites won't be shown in the URL bar.
-            // See Bug 1822027. Note that `sponsored_position` is 1-based.
-            sponsored_position: positionIndex + 1,
-            // This is used for topsites deduping.
-            hostname: shortURL({ url: spoc.url }),
-            partner: SPONSORED_TILE_PARTNER_MOZ_SALES,
-          };
-          sponsored.push(link);
-        }
-      }
-    }
-    return sponsored;
-  }
-
   // eslint-disable-next-line max-statements
   async getLinksWithDefaults(isStartup = false) {
     const prefValues = this.store.getState().Prefs.values;
@@ -1188,9 +1110,6 @@ export class TopSitesFeed {
     this._telemetryUtility.determineFilteredTilesAndSetToDismissed(
       contileSponsored
     );
-
-    const discoverySponsored = this.fetchDiscoveryStreamSpocs();
-    this._telemetryUtility.setTiles(discoverySponsored);
 
     const sponsored = this._mergeSponsoredLinks({
       [SPONSORED_TILE_PARTNER_AMP]: contileSponsored,
@@ -1996,8 +1915,6 @@ export class TopSitesFeed {
         this.updatePinnedSearchShortcuts(action.data);
         break;
       case at.DISCOVERY_STREAM_SPOCS_UPDATE:
-        // Refresh to update sponsored topsites.
-        this.refresh({ broadcast: true, isStartup: action.meta.isStartup });
         break;
       case at.UNINIT:
         this.uninit();

@@ -1972,7 +1972,7 @@ class DSLinkMenu extends (external_React_default()).PureComponent {
       source: type.toUpperCase(),
       onShow: this.props.onMenuShow,
       options: TOP_STORIES_CONTEXT_MENU_OPTIONS,
-      shouldSendImpressionStats: true,
+      shouldSendImpressionStats: false,
       userEvent: actionCreators.DiscoveryStreamUserEvent,
       site: {
         referrer: "https://getpocket.com/recommendations",
@@ -3542,8 +3542,8 @@ class _CardGrid extends (external_React_default()).PureComponent {
       hideDescriptions,
       DiscoveryStream
     } = this.props;
-    const showRecentSaves = prefs.showRecentSaves && recentSavesEnabled;
-    const isOnboardingExperienceDismissed = prefs[PREF_ONBOARDING_EXPERIENCE_DISMISSED];
+    const showRecentSaves = false;
+    const isOnboardingExperienceDismissed = true;
     const recs = this.props.data.recommendations.slice(0, items);
     const cards = [];
     let essentialReadsCards = [];
@@ -3615,21 +3615,6 @@ class _CardGrid extends (external_React_default()).PureComponent {
     }
     let moreRecsHeader = "";
     // For now this is English only.
-    if (showRecentSaves || essentialReadsHeader && editorsPicksHeader) {
-      let spliceAt = 6;
-      // For 4 card row layouts, second row is 8 cards, and regular it is 6 cards.
-      if (fourCardLayout) {
-        spliceAt = 8;
-      }
-      // If we have a custom header, ensure the more recs section also has a header.
-      moreRecsHeader = "More Recommendations";
-      // Put the first 2 rows into essentialReadsCards.
-      essentialReadsCards = [...cards.splice(0, spliceAt)];
-      // Put the rest into editorsPicksCards.
-      if (essentialReadsHeader && editorsPicksHeader) {
-        editorsPicksCards = [...cards.splice(0, cards.length)];
-      }
-    }
     const hideCardBackgroundClass = hideCardBackground ? `ds-card-grid-hide-background` : ``;
     const fourCardLayoutClass = fourCardLayout ? `ds-card-grid-four-card-variant` : ``;
     const hideDescriptionsClassName = !hideDescriptions ? `ds-card-grid-include-descriptions` : ``;
@@ -4317,7 +4302,7 @@ class DSSignup extends (external_React_default()).PureComponent {
       source: type.toUpperCase(),
       onShow: this.onMenuShow,
       options: SIGNUP_CONTEXT_MENU_OPTIONS,
-      shouldSendImpressionStats: true,
+      shouldSendImpressionStats: false,
       userEvent: actionCreators.DiscoveryStreamUserEvent,
       site: {
         referrer: "https://getpocket.com/recommendations",
@@ -7692,29 +7677,7 @@ class Section extends (external_React_default()).PureComponent {
     const {
       props
     } = this;
-    if (!props.shouldSendImpressionStats || !props.dispatch) {
-      return;
-    }
-    if (props.document.visibilityState === Sections_VISIBLE) {
-      this._dispatchImpressionStats();
-    } else {
-      // We should only ever send the latest impression stats ping, so remove any
-      // older listeners.
-      if (this._onVisibilityChange) {
-        props.document.removeEventListener(Sections_VISIBILITY_CHANGE_EVENT, this._onVisibilityChange);
-      }
-
-      // When the page becomes visible, send the impression stats ping if the section isn't collapsed.
-      this._onVisibilityChange = () => {
-        if (props.document.visibilityState === Sections_VISIBLE) {
-          if (!this.props.pref.collapsed) {
-            this._dispatchImpressionStats();
-          }
-          props.document.removeEventListener(Sections_VISIBILITY_CHANGE_EVENT, this._onVisibilityChange);
-        }
-      };
-      props.document.addEventListener(Sections_VISIBILITY_CHANGE_EVENT, this._onVisibilityChange);
-    }
+    return;
   }
   componentWillMount() {
     this.sendNewTabRehydrated(this.props.initialized);
@@ -7879,7 +7842,7 @@ class Section extends (external_React_default()).PureComponent {
       className: "wrapper-topics"
     }, /*#__PURE__*/external_React_default().createElement(Topics, {
       topics: this.props.topics
-    })), })))));
+    })))));
   }
 }
 Section.defaultProps = {
@@ -7940,15 +7903,7 @@ function Highlights_extends() { Highlights_extends = Object.assign ? Object.assi
 
 class _Highlights extends (external_React_default()).PureComponent {
   render() {
-    const section = this.props.Sections.find(s => s.id === "highlights");
-    if (!section || !section.enabled) {
-      return null;
-    }
-    return /*#__PURE__*/external_React_default().createElement("div", {
-      className: "ds-highlights sections-list"
-    }, /*#__PURE__*/external_React_default().createElement(SectionIntl, Highlights_extends({}, section, {
-      isFixed: true
-    })));
+    return null;
   }
 }
 const Highlights = (0,external_ReactRedux_namespaceObject.connect)(state => ({
@@ -9071,7 +9026,6 @@ class ContentSection extends (external_React_default()).PureComponent {
     const {
       enabledSections,
       mayHaveSponsoredTopSites,
-      pocketRegion,
       mayHaveSponsoredStories,
       mayHaveRecentSaves,
       mayHaveWeather,
@@ -9186,15 +9140,7 @@ class ContentSection extends (external_React_default()).PureComponent {
       "data-eventSource": "WEATHER",
       "data-l10n-id": "newtab-custom-weather-toggle",
       "data-l10n-attrs": "label, description"
-    }))), "Find out how"))), /*#__PURE__*/external_React_default().createElement("span", {
-      className: "divider",
-      role: "separator"
-    }), /*#__PURE__*/external_React_default().createElement("div", null, /*#__PURE__*/external_React_default().createElement("button", {
-      id: "settings-link",
-      className: "external-link",
-      onClick: openPreferences,
-      "data-l10n-id": "newtab-custom-settings"
-    })));
+    }))));
   }
 }
 ;// CONCATENATED MODULE: ./content-src/components/CustomizeMenu/CustomizeMenu.jsx
@@ -9333,12 +9279,6 @@ class _Search extends (external_React_default()).PureComponent {
     this.onSearchHandoffButtonMount = this.onSearchHandoffButtonMount.bind(this);
   }
   handleEvent(event) {
-    // Also track search events with our own telemetry
-    if (event.detail.type === "Search") {
-      this.props.dispatch(actionCreators.UserEvent({
-        event: "SEARCH"
-      }));
-    }
   }
   onSearchClick(event) {
     window.gContentSearchController.search(event);
