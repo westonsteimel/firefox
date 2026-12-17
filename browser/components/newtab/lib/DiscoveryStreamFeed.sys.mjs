@@ -142,44 +142,27 @@ export class DiscoveryStreamFeed {
   get showSpocs() {
     // High level overall sponsored check, if one of these is true,
     // we know we need some sort of spoc control setup.
-    return this.showSponsoredStories || this.showSponsoredTopsites;
+    return false;
   }
 
   get showSponsoredStories() {
-    // Combine user-set sponsored opt-out with Mozilla-set config
-    return (
-      this.store.getState().Prefs.values[PREF_SHOW_SPONSORED] &&
-      this.store.getState().Prefs.values[PREF_SYSTEM_SHOW_SPONSORED]
-    );
+    return false;
   }
 
   get showSponsoredTopsites() {
-    const placements = this.getPlacements();
-    // Combine user-set sponsored opt-out with placement data
-    return !!(
-      this.store.getState().Prefs.values[PREF_SHOW_SPONSORED_TOPSITES] &&
-      placements.find(placement => placement.name === "sponsored-topsites")
-    );
+    return false;
   }
 
   get showStories() {
-    // Combine user-set stories opt-out with Mozilla-set config
-    return (
-      this.store.getState().Prefs.values[PREF_SYSTEM_TOPSTORIES] &&
-      this.store.getState().Prefs.values[PREF_USER_TOPSTORIES]
-    );
+    return false;
   }
 
   get showTopsites() {
-    // Combine user-set topsites opt-out with Mozilla-set config
-    return (
-      this.store.getState().Prefs.values[PREF_SYSTEM_TOPSITES] &&
-      this.store.getState().Prefs.values[PREF_USER_TOPSITES]
-    );
+    return false;
   }
 
   get personalized() {
-    return this.recommendationProvider.personalized;
+    return false;
   }
 
   get recommendationProvider() {
@@ -1181,89 +1164,6 @@ export class DiscoveryStreamFeed {
     }
   }
 
-  async scoreFeeds(feedsState) {
-    if (feedsState.data) {
-      const feeds = {};
-      const feedsPromises = Object.keys(feedsState.data).map(url => {
-        let feed = feedsState.data[url];
-        if (feed.personalized) {
-          // Feed was previously personalized then cached, we don't need to do this again.
-          return Promise.resolve();
-        }
-        const feedPromise = this.scoreItems(feed.data.recommendations, "feed");
-        feedPromise.then(({ data: scoredItems, personalized }) => {
-          const { recsExpireTime } = feed.data.settings;
-          const recommendations = this.rotate(scoredItems, recsExpireTime);
-          feed = {
-            ...feed,
-            personalized,
-            data: {
-              ...feed.data,
-              recommendations,
-            },
-          };
-
-          feeds[url] = feed;
-
-          this.store.dispatch(
-            ac.AlsoToPreloaded({
-              type: at.DISCOVERY_STREAM_FEED_UPDATE,
-              data: {
-                feed,
-                url,
-              },
-            })
-          );
-        });
-        return feedPromise;
-      });
-      await Promise.all(feedsPromises);
-      await this.cache.set("feeds", feeds);
-    }
-  }
-
-  async scoreSpocs(spocsState) {
-    const spocsResultPromises = this.getPlacements().map(async placement => {
-      const nextSpocs = spocsState.data[placement.name] || {};
-      const { items } = nextSpocs;
-
-      if (nextSpocs.personalized || !items || !items.length) {
-        return;
-      }
-
-      const { data: scoreResult, personalized } = await this.scoreItems(
-        items,
-        "spocs"
-      );
-
-      spocsState.data = {
-        ...spocsState.data,
-        [placement.name]: {
-          ...nextSpocs,
-          personalized,
-          items: scoreResult,
-        },
-      };
-    });
-    await Promise.all(spocsResultPromises);
-
-    // Update cache here so we don't need to re calculate scores on loads from cache.
-    // Related Bug 1606276
-    await this.cache.set("spocs", {
-      lastUpdated: spocsState.lastUpdated,
-      spocs: spocsState.data,
-    });
-    this.store.dispatch(
-      ac.AlsoToPreloaded({
-        type: at.DISCOVERY_STREAM_SPOCS_UPDATE,
-        data: {
-          lastUpdated: spocsState.lastUpdated,
-          spocs: spocsState.data,
-        },
-      })
-    );
-  }
-
   /**
    * @typedef {Object} RefreshAll
    * @property {boolean} updateOpenTabs - Sends updates to open tabs immediately if true,
@@ -1517,58 +1417,13 @@ export class DiscoveryStreamFeed {
         break;
       case PREF_USER_TOPSITES:
       case PREF_SYSTEM_TOPSITES:
-        if (
-          !(
-            this.showTopsites ||
-            (this.showStories && this.showSponsoredStories)
-          )
-        ) {
-          // Ensure we delete any remote data potentially related to spocs.
-          this.clearSpocs();
-        }
         break;
       case PREF_USER_TOPSTORIES:
       case PREF_SYSTEM_TOPSTORIES:
-        if (
-          !(
-            this.showStories ||
-            (this.showTopsites && this.showSponsoredTopsites)
-          )
-        ) {
-          // Ensure we delete any remote data potentially related to spocs.
-          this.clearSpocs();
-        }
-        if (action.data.value) {
-          this.enableStories();
-        }
         break;
       // Check if spocs was disabled. Remove them if they were.
       case PREF_SHOW_SPONSORED:
-      case PREF_SHOW_SPONSORED_TOPSITES: {
-        const dispatch = update =>
-          this.store.dispatch(ac.BroadcastToContent(update));
-        // We refresh placements data because one of the spocs were turned off.
-        this.updatePlacements(
-          dispatch,
-          this.store.getState().DiscoveryStream.layout
-        );
-        // Currently the order of this is important.
-        // We need to check this after updatePlacements is called,
-        // because some of the spoc logic depends on the result of placement updates.
-        if (
-          !(
-            (this.showSponsoredStories ||
-              (this.showTopSites && this.showSponsoredTopSites)) &&
-            (this.showSponsoredTopsites ||
-              (this.showStories && this.showSponsoredStories))
-          )
-        ) {
-          // Ensure we delete any remote data potentially related to spocs.
-          this.clearSpocs();
-        }
-        // Placements have changed so consider spocs expired, and reload them.
-        await this.cache.set("spocs", {});
-        await this.loadSpocs(dispatch);
+      case PREF_SHOW_SPONSORED_TOPSITES: 
         break;
       }
     }
