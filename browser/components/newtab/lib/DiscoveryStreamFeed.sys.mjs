@@ -60,7 +60,6 @@ const PREF_FLIGHT_BLOCKS = "discoverystream.flight.blocks";
 const PREF_REC_IMPRESSIONS = "discoverystream.rec.impressions";
 const PREF_COLLECTIONS_ENABLED =
   "discoverystream.sponsored-collections.enabled";
-const PREF_POCKET_BUTTON = "extensions.pocket.enabled";
 const PREF_COLLECTION_DISMISSIBLE = "discoverystream.isCollectionDismissible";
 
 let getHardcodedLayout;
@@ -237,7 +236,7 @@ export class DiscoveryStreamFeed {
       })
     );
 
-    const pocketButtonEnabled = Services.prefs.getBoolPref(PREF_POCKET_BUTTON);
+    const pocketButtonEnabled = false;
 
     const nimbusConfig = this.store.getState().Prefs.values?.pocketConfig || {};
     const { region } = this.store.getState().Prefs.values;
@@ -889,221 +888,12 @@ export class DiscoveryStreamFeed {
   }
 
   async loadSpocs(sendUpdate, isStartup) {
-    const cachedData = (await this.cache.get()) || {};
-    let spocsState = cachedData.spocs;
-    let placements = this.getPlacements();
-
-    if (
-      this.showSpocs &&
-      placements?.length &&
-      this.isExpired({ cachedData, key: "spocs", isStartup })
-    ) {
-      // We optimistically set this to true, because if SOV is not ready, we fetch them.
-      let useTopsitesPlacement = true;
-
-      // If SOV is turned off or not available, we optimistically fetch sponsored topsites.
-      if (
-        lazy.NimbusFeatures.pocketNewtab.getVariable(
-          NIMBUS_VARIABLE_CONTILE_SOV_ENABLED
-        )
-      ) {
-        let { positions, ready } = this.store.getState().TopSites.sov;
-        if (ready) {
-          // We don't need to await here, because we don't need it now.
-          this.cache.set("sov", positions);
-        } else {
-          // If SOV is not available, and there is a SOV cache, use it.
-          positions = cachedData.sov;
-        }
-
-        if (positions?.length) {
-          // If SOV is ready and turned on, we can check if we need moz-sales position.
-          useTopsitesPlacement = positions.some(
-            allocation => allocation.assignedPartner === "moz-sales"
-          );
-        }
-      }
-
-      // We can filter out the topsite placement from the fetch.
-      if (!useTopsitesPlacement) {
-        placements = placements.filter(
-          placement => placement.name !== "sponsored-topsites"
-        );
-      }
-
-      if (placements?.length) {
-        const endpoint =
-          this.store.getState().DiscoveryStream.spocs.spocs_endpoint;
-
-        const headers = new Headers();
-        headers.append("content-type", "application/json");
-
-        const apiKeyPref = this.config.api_key_pref;
-        const apiKey = Services.prefs.getCharPref(apiKeyPref, "");
-
-        const spocsResponse = await this.fetchFromEndpoint(endpoint, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({
-            pocket_id: this._impressionId,
-            version: 2,
-            consumer_key: apiKey,
-            ...(placements.length ? { placements } : {}),
-          }),
-        });
-
-        if (spocsResponse) {
-          const fetchTimestamp = Date.now();
-          spocsState = {
-            lastUpdated: fetchTimestamp,
-            spocs: {
-              ...spocsResponse,
-            },
-          };
-
-          if (spocsResponse.settings && spocsResponse.settings.feature_flags) {
-            this.store.dispatch(
-              ac.OnlyToMain({
-                type: at.DISCOVERY_STREAM_PERSONALIZATION_OVERRIDE,
-                data: {
-                  override: !spocsResponse.settings.feature_flags.spoc_v2,
-                },
-              })
-            );
-            this.updateSponsoredCollectionsPref(
-              spocsResponse.settings.feature_flags.collections
-            );
-          }
-
-          const spocsResultPromises = this.getPlacements().map(
-            async placement => {
-              const freshSpocs = spocsState.spocs[placement.name];
-
-              if (!freshSpocs) {
-                return;
-              }
-
-              // spocs can be returns as an array, or an object with an items array.
-              // We want to normalize this so all our spocs have an items array.
-              // There can also be some meta data for title and context.
-              // This is mostly because of backwards compat.
-              const {
-                items: normalizedSpocsItems,
-                title,
-                context,
-                sponsor,
-                sponsored_by_override,
-              } = this.normalizeSpocsItems(freshSpocs);
-
-              if (!normalizedSpocsItems || !normalizedSpocsItems.length) {
-                // In the case of old data, we still want to ensure we normalize the data structure,
-                // even if it's empty. We expect the empty data to be an object with items array,
-                // and not just an empty array.
-                spocsState.spocs = {
-                  ...spocsState.spocs,
-                  [placement.name]: {
-                    title,
-                    context,
-                    items: [],
-                  },
-                };
-                return;
-              }
-
-              // Migrate flight_id
-              const { data: migratedSpocs } =
-                this.migrateFlightId(normalizedSpocsItems);
-
-              const { data: capResult } = this.frequencyCapSpocs(migratedSpocs);
-
-              const { data: blockedResults } = this.filterBlocked(capResult);
-
-              const { data: spocsWithFetchTimestamp } = this.addFetchTimestamp(
-                blockedResults,
-                fetchTimestamp
-              );
-
-              const { data: scoredResults, personalized } =
-                await this.scoreItems(spocsWithFetchTimestamp, "spocs");
-
-              spocsState.spocs = {
-                ...spocsState.spocs,
-                [placement.name]: {
-                  title,
-                  context,
-                  sponsor,
-                  sponsored_by_override,
-                  personalized,
-                  items: scoredResults,
-                },
-              };
-            }
-          );
-          await Promise.all(spocsResultPromises);
-
-          this.cleanUpFlightImpressionPref(spocsState.spocs);
-        } else {
-          console.error("No response for spocs_endpoint prop");
-        }
-      }
-    }
-
-    // Use good data if we have it, otherwise nothing.
-    // We can have no data if spocs set to off.
-    // We can have no data if request fails and there is no good cache.
-    // We want to send an update spocs or not, so client can render something.
-    spocsState =
-      spocsState && spocsState.spocs
-        ? spocsState
-        : {
-            lastUpdated: Date.now(),
-            spocs: {},
-          };
-    await this.cache.set("spocs", {
-      lastUpdated: spocsState.lastUpdated,
-      spocs: spocsState.spocs,
-    });
-
-    sendUpdate({
-      type: at.DISCOVERY_STREAM_SPOCS_UPDATE,
-      data: {
-        lastUpdated: spocsState.lastUpdated,
-        spocs: spocsState.spocs,
-      },
-      meta: {
-        isStartup,
-      },
-    });
   }
 
   async clearSpocs() {
-    const endpoint =
-      this.store.getState().Prefs.values[PREF_SPOCS_CLEAR_ENDPOINT];
-    if (!endpoint) {
-      return;
-    }
-    const headers = new Headers();
-    headers.append("content-type", "application/json");
-
-    await this.fetchFromEndpoint(endpoint, {
-      method: "DELETE",
-      headers,
-      body: JSON.stringify({
-        pocket_id: this._impressionId,
-      }),
-    });
   }
 
   observe(subject, topic, data) {
-    switch (topic) {
-      case "nsPref:changed":
-        // If the Pocket button was turned on or off, we need to update the cards
-        // because cards show menu options for the Pocket button that need to be removed.
-        if (data === PREF_POCKET_BUTTON) {
-          this.configReset();
-        }
-        break;
-    }
   }
 
   /*
@@ -1795,7 +1585,6 @@ export class DiscoveryStreamFeed {
         if (this.config.enabled) {
           await this.enable({ updateOpenTabs: true, isStartup: true });
         }
-        Services.prefs.addObserver(PREF_POCKET_BUTTON, this);
         break;
       case at.DISCOVERY_STREAM_DEV_SYSTEM_TICK:
       case at.SYSTEM_TICK:
@@ -1829,23 +1618,7 @@ export class DiscoveryStreamFeed {
           )
         );
         break;
-      case at.DISCOVERY_STREAM_POCKET_STATE_INIT:
-        this.setupPocketState(action.meta.fromTarget);
-        break;
       case at.DISCOVERY_STREAM_PERSONALIZATION_UPDATED:
-        if (this.personalized) {
-          const { feeds, spocs } = this.store.getState().DiscoveryStream;
-          const spocsPersonalized =
-            this.store.getState().Prefs.values?.pocketConfig?.spocsPersonalized;
-          const recsPersonalized =
-            this.store.getState().Prefs.values?.pocketConfig?.recsPersonalized;
-          if (recsPersonalized && feeds.loaded) {
-            this.scoreFeeds(feeds);
-          }
-          if (spocsPersonalized && spocs.loaded) {
-            this.scoreSpocs(spocs);
-          }
-        }
         break;
       case at.DISCOVERY_STREAM_CONFIG_RESET:
         // This is a generic config reset likely related to an external feed pref.
@@ -1862,61 +1635,8 @@ export class DiscoveryStreamFeed {
         await this.onPrefChange();
         break;
       case at.DISCOVERY_STREAM_IMPRESSION_STATS:
-        if (
-          action.data.tiles &&
-          action.data.tiles[0] &&
-          action.data.tiles[0].id
-        ) {
-          this.recordTopRecImpressions(action.data.tiles[0].id);
-        }
         break;
       case at.DISCOVERY_STREAM_SPOC_IMPRESSION:
-        if (this.showSpocs) {
-          this.recordFlightImpression(action.data.flightId);
-
-          // Apply frequency capping to SPOCs in the redux store, only update the
-          // store if the SPOCs are changed.
-          const spocsState = this.store.getState().DiscoveryStream.spocs;
-
-          let frequencyCapped = [];
-          this.placementsForEach(placement => {
-            const spocs = spocsState.data[placement.name];
-            if (!spocs || !spocs.items) {
-              return;
-            }
-
-            const { data: capResult, filtered } = this.frequencyCapSpocs(
-              spocs.items
-            );
-            frequencyCapped = [...frequencyCapped, ...filtered];
-
-            spocsState.data = {
-              ...spocsState.data,
-              [placement.name]: {
-                ...spocs,
-                items: capResult,
-              },
-            };
-          });
-
-          if (frequencyCapped.length) {
-            // Update cache here so we don't need to re calculate frequency caps on loads from cache.
-            await this.cache.set("spocs", {
-              lastUpdated: spocsState.lastUpdated,
-              spocs: spocsState.data,
-            });
-
-            this.store.dispatch(
-              ac.AlsoToPreloaded({
-                type: at.DISCOVERY_STREAM_SPOCS_UPDATE,
-                data: {
-                  lastUpdated: spocsState.lastUpdated,
-                  spocs: spocsState.data,
-                },
-              })
-            );
-          }
-        }
         break;
       // This is fired from the browser, it has no concept of spocs, flight or pocket.
       // We match the blocked url with our available spoc urls to see if there is a match.
@@ -1988,7 +1708,6 @@ export class DiscoveryStreamFeed {
         // When this feed is shutting down:
         this.uninitPrefs();
         this._recommendationProvider = null;
-        Services.prefs.removeObserver(PREF_POCKET_BUTTON, this);
         break;
       case at.BLOCK_URL: {
         // If we block a story that also has a flight_id

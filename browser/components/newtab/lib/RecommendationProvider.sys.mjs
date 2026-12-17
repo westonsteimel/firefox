@@ -74,36 +74,11 @@ export class RecommendationProvider {
   }
 
   get showStories() {
-    // Combine user-set stories opt-out with Mozilla-set config
-    return (
-      this.store.getState().Prefs.values[PREF_SYSTEM_TOPSTORIES] &&
-      this.store.getState().Prefs.values[PREF_USER_TOPSTORIES]
-    );
+    return false;
   }
 
   get personalized() {
-    // If stories are not displayed, no point in trying to personalize them.
-    if (!this.showStories) {
-      return false;
-    }
-    const spocsPersonalized =
-      this.store.getState().Prefs.values?.pocketConfig?.spocsPersonalized;
-    const recsPersonalized =
-      this.store.getState().Prefs.values?.pocketConfig?.recsPersonalized;
-    const personalization =
-      this.store.getState().Prefs.values[PREF_PERSONALIZATION];
-
-    // There is a server sent flag to keep personalization on.
-    // If the server stops sending this, we turn personalization off,
-    // until the server starts returning the signal.
-    const overrideState =
-      this.store.getState().Prefs.values[PREF_PERSONALIZATION_OVERRIDE];
-
-    return (
-      personalization &&
-      !overrideState &&
-      (spocsPersonalized || recsPersonalized)
-    );
+    return false;
   }
 
   get modelKeys() {

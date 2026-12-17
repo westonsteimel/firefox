@@ -25,137 +25,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
 });
 
-/*
- * Generators for built in sections, keyed by the pref name for their feed.
- * Built in sections may depend on options stored as serialised JSON in the pref
- * `${feed_pref_name}.options`.
- */
-
-const BUILT_IN_SECTIONS = ({ pocketNewtab }) => ({
-  "feeds.section.topstories": options => ({
-    id: "topstories",
-    pref: {
-      titleString: {
-        id: "home-prefs-recommended-by-header-generic",
-      },
-      descString: {
-        id: "home-prefs-recommended-by-description-generic",
-      },
-      nestedPrefs: [
-        ...(Services.prefs.getBoolPref(
-          "browser.newtabpage.activity-stream.system.showSponsored",
-          true
-        )
-          ? [
-              {
-                name: "showSponsored",
-                titleString:
-                  "home-prefs-recommended-by-option-sponsored-stories",
-                icon: "icon-info",
-                eventSource: "POCKET_SPOCS",
-              },
-            ]
-          : []),
-        ...(pocketNewtab.recentSavesEnabled
-          ? [
-              {
-                name: "showRecentSaves",
-                titleString: "home-prefs-recommended-by-option-recent-saves",
-                icon: "icon-info",
-                eventSource: "POCKET_RECENT_SAVES",
-              },
-            ]
-          : []),
-      ],
-      learnMore: {
-        link: {
-          href: "https://getpocket.com/firefox/new_tab_learn_more",
-          id: "home-prefs-recommended-by-learn-more",
-        },
-      },
-    },
-    shouldHidePref: options.hidden,
-    eventSource: "TOP_STORIES",
-    icon: options.provider_icon,
-    title: {
-      id: "newtab-section-header-stories",
-    },
-    learnMore: {
-      link: {
-        href: "https://getpocket.com/firefox/new_tab_learn_more",
-        message: { id: "newtab-pocket-learn-more" },
-      },
-    },
-    compactCards: false,
-    rowsPref: "section.topstories.rows",
-    maxRows: 4,
-    availableLinkMenuOptions: [
-      "CheckBookmarkOrArchive",
-      "CheckSavedToPocket",
-      "Separator",
-      "OpenInNewWindow",
-      "OpenInPrivateWindow",
-      "Separator",
-      "BlockUrl",
-    ],
-    emptyState: {
-      message: {
-        id: "newtab-empty-section-topstories-generic",
-      },
-      icon: "check",
-    },
-    shouldSendImpressionStats: true,
-    dedupeFrom: ["highlights"],
-  }),
-  "feeds.section.highlights": () => ({
-    id: "highlights",
-    pref: {
-      titleString: {
-        id: "home-prefs-recent-activity-header",
-      },
-      descString: {
-        id: "home-prefs-recent-activity-description",
-      },
-      nestedPrefs: [
-        {
-          name: "section.highlights.includeVisited",
-          titleString: "home-prefs-highlights-option-visited-pages",
-        },
-        {
-          name: "section.highlights.includeBookmarks",
-          titleString: "home-prefs-highlights-options-bookmarks",
-        },
-        {
-          name: "section.highlights.includeDownloads",
-          titleString: "home-prefs-highlights-option-most-recent-download",
-        },
-        {
-          name: "section.highlights.includePocket",
-          titleString: "home-prefs-highlights-option-saved-to-pocket",
-          hidden: !Services.prefs.getBoolPref(
-            "extensions.pocket.enabled",
-            true
-          ),
-        },
-      ],
-    },
-    shouldHidePref: false,
-    eventSource: "HIGHLIGHTS",
-    icon: "chrome://global/skin/icons/highlights.svg",
-    title: {
-      id: "newtab-section-header-recent-activity",
-    },
-    compactCards: true,
-    rowsPref: "section.highlights.rows",
-    maxRows: 4,
-    emptyState: {
-      message: { id: "newtab-empty-section-highlights" },
-      icon: "chrome://global/skin/icons/highlights.svg",
-    },
-    shouldSendImpressionStats: false,
-  }),
-});
-
 export const SectionsManager = {
   ACTIONS_TO_PROXY: ["WEBEXT_CLICK", "WEBEXT_DISMISS"],
   CONTEXT_MENU_PREFS: { },
@@ -195,23 +64,7 @@ export const SectionsManager = {
     this._storage = storage;
     const featureConfig = {
       newtab: lazy.NimbusFeatures.newtab.getAllVariables() || {},
-      pocketNewtab: lazy.NimbusFeatures.pocketNewtab.getAllVariables() || {},
     };
-
-    for (const feedPrefName of Object.keys(BUILT_IN_SECTIONS(featureConfig))) {
-      const optionsPrefName = `${feedPrefName}.options`;
-      await this.addBuiltInSection(feedPrefName, prefs[optionsPrefName]);
-
-      this._dedupeConfiguration = [];
-      this.sections.forEach(section => {
-        if (section.dedupeFrom) {
-          this._dedupeConfiguration.push({
-            id: section.id,
-            dedupeFrom: section.dedupeFrom,
-          });
-        }
-      });
-    }
 
     Object.keys(this.CONTEXT_MENU_PREFS).forEach(k =>
       Services.prefs.addObserver(this.CONTEXT_MENU_PREFS[k], this)
@@ -243,34 +96,6 @@ export const SectionsManager = {
     this.updateSection(id, updatedSection, true);
   },
   async addBuiltInSection(feedPrefName, optionsPrefValue = "{}") {
-    let options;
-    let storedPrefs;
-    const featureConfig = {
-      newtab: lazy.NimbusFeatures.newtab.getAllVariables() || {},
-    };
-    try {
-      options = JSON.parse(optionsPrefValue);
-    } catch (e) {
-      options = {};
-      console.error(`Problem parsing options pref for ${feedPrefName}`);
-    }
-    try {
-      storedPrefs = (await this._storage.get(feedPrefName)) || {};
-    } catch (e) {
-      storedPrefs = {};
-      console.error(`Problem getting stored prefs for ${feedPrefName}`);
-    }
-    const defaultSection =
-      BUILT_IN_SECTIONS(featureConfig)[feedPrefName](options);
-    const section = Object.assign({}, defaultSection, {
-      pref: Object.assign(
-        {},
-        defaultSection.pref,
-        getDefaultOptions(storedPrefs)
-      ),
-    });
-    section.pref.feed = feedPrefName;
-    this.addSection(section.id, Object.assign(section, { options }));
   },
   addSection(id, options) {
     this.updateLinkMenuOptions(options, id);

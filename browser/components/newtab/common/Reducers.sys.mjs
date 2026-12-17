@@ -469,25 +469,6 @@ function Sections(prevState = INITIAL_STATE.Sections, action) {
           }),
         })
       );
-    case at.PLACES_SAVED_TO_POCKET:
-      if (!action.data) {
-        return prevState;
-      }
-      return prevState.map(section =>
-        Object.assign({}, section, {
-          rows: section.rows.map(item => {
-            if (item.url === action.data.url) {
-              return Object.assign({}, item, {
-                open_url: action.data.open_url,
-                pocket_id: action.data.pocket_id,
-                title: action.data.title,
-                type: "pocket",
-              });
-            }
-            return item;
-          }),
-        })
-      );
     case at.PLACES_BOOKMARKS_REMOVED:
       if (!action.data) {
         return prevState;
@@ -530,36 +511,6 @@ function Sections(prevState = INITIAL_STATE.Sections, action) {
           rows: section.rows.filter(site => site.url !== action.data.url),
         })
       );
-    case at.DELETE_FROM_POCKET:
-    case at.ARCHIVE_FROM_POCKET:
-      return prevState.map(section =>
-        Object.assign({}, section, {
-          rows: section.rows.filter(
-            site => site.pocket_id !== action.data.pocket_id
-          ),
-        })
-      );
-    default:
-      return prevState;
-  }
-}
-
-function Pocket(prevState = INITIAL_STATE.Pocket, action) {
-  switch (action.type) {
-    case at.POCKET_WAITING_FOR_SPOC:
-      return { ...prevState, waitingForSpoc: action.data };
-    case at.POCKET_LOGGED_IN:
-      return { ...prevState, isUserLoggedIn: !!action.data };
-    case at.POCKET_CTA:
-      return {
-        ...prevState,
-        pocketCta: {
-          ctaButton: action.data.cta_button,
-          ctaText: action.data.cta_text,
-          ctaUrl: action.data.cta_url,
-          useCta: action.data.use_cta,
-        },
-      };
     default:
       return prevState;
   }
@@ -665,8 +616,6 @@ function DiscoveryStream(prevState = INITIAL_STATE.DiscoveryStream, action) {
       return {
         ...prevState,
         recentSavesEnabled: action.data.recentSavesEnabled,
-        pocketButtonEnabled: action.data.pocketButtonEnabled,
-        saveToPocketCard: action.data.saveToPocketCard,
         hideDescriptions: action.data.hideDescriptions,
         compactImages: action.data.compactImages,
         imageGradient: action.data.imageGradient,
@@ -679,11 +628,6 @@ function DiscoveryStream(prevState = INITIAL_STATE.DiscoveryStream, action) {
       return {
         ...prevState,
         recentSavesData: action.data.recentSaves,
-      };
-    case at.DISCOVERY_STREAM_POCKET_STATE_SET:
-      return {
-        ...prevState,
-        isUserLoggedIn: action.data.isUserLoggedIn,
       };
     case at.HIDE_PRIVACY_INFO:
       return {
@@ -774,30 +718,6 @@ function DiscoveryStream(prevState = INITIAL_STATE.DiscoveryStream, action) {
         : nextState(items =>
             items.filter(item => item.url !== action.data.url)
           );
-
-    case at.PLACES_SAVED_TO_POCKET: {
-      const addPocketInfo = item => {
-        if (item.url === action.data.url) {
-          return Object.assign({}, item, {
-            open_url: action.data.open_url,
-            pocket_id: action.data.pocket_id,
-            context_type: "pocket",
-          });
-        }
-        return item;
-      };
-      return isNotReady()
-        ? prevState
-        : nextState(items => items.map(addPocketInfo));
-    }
-    case at.DELETE_FROM_POCKET:
-    case at.ARCHIVE_FROM_POCKET:
-      return isNotReady()
-        ? prevState
-        : nextState(items =>
-            items.filter(item => item.pocket_id !== action.data.pocket_id)
-          );
-
     case at.PLACES_BOOKMARK_ADDED: {
       const updateBookmarkInfo = item => {
         if (item.url === action.data.url) {
@@ -908,7 +828,6 @@ export const reducers = {
   Prefs,
   Dialog,
   Sections,
-  Pocket,
   Personalization,
   DiscoveryStream,
   Search,

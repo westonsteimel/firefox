@@ -306,14 +306,7 @@ export class HighlightsFeed {
       case at.PLACES_HISTORY_CLEARED:
       case at.PLACES_LINK_BLOCKED:
       case at.DOWNLOAD_CHANGED:
-      case at.POCKET_LINK_DELETED_OR_ARCHIVED:
-        this.fetchHighlights({ broadcast: true });
-        break;
       case at.PLACES_LINKS_CHANGED:
-      case at.PLACES_SAVED_TO_POCKET:
-        this.linksCache.expire();
-        this.fetchHighlights({ broadcast: false });
-        break;
       case at.UNINIT:
         this.uninit();
         break;

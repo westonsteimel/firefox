@@ -546,12 +546,6 @@ const TEST_GLOBAL = {
       onUpdate() {},
       offUpdate() {},
     },
-    pocketNewtab: {
-      getVariable() {},
-      getAllVariables() {},
-      onUpdate() {},
-      offUpdate() {},
-    },
     cookieBannerHandling: {
       getVariable() {},
     },
@@ -621,29 +615,6 @@ const TEST_GLOBAL = {
     newtabSearch: {
       enabled: {
         set() {},
-      },
-    },
-    pocket: {
-      enabled: {
-        set() {},
-      },
-      impression: {
-        record() {},
-      },
-      isSignedIn: {
-        set() {},
-      },
-      sponsoredStoriesEnabled: {
-        set() {},
-      },
-      click: {
-        record() {},
-      },
-      save: {
-        record() {},
-      },
-      topicClick: {
-        record() {},
       },
     },
     topsites: {
