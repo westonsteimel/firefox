@@ -11977,7 +11977,7 @@
 #  0=always send, 1=send iff base domains match, 2=send iff hosts match.
 - name: network.http.referer.XOriginPolicy
   type: uint32_t
-  value: 0
+  value: 1
   mirror: always
   do_not_use_directly: true
 
@@ -12034,7 +12034,7 @@
 # Whether we ignore less restricted referrer policies for top navigations.
 - name: network.http.referer.disallowCrossSiteRelaxingDefault.top_navigation
   type: bool
-  value: false
+  value: true
   mirror: always
 
 
