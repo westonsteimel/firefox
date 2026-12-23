@@ -11174,7 +11174,7 @@
 # See also media.navigator.enabled
 - name: media.peerconnection.enabled
   type: RelaxedAtomicBool
-  value: true
+  value: false
   mirror: always
 
 - name: media.peerconnection.scripttransform.enabled
