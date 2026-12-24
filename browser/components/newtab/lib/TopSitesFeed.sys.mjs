@@ -71,11 +71,9 @@ const PINNED_FAVICON_PROPS_TO_MIGRATE = [
 const SECTION_ID = "topsites";
 const ROWS_PREF = "topSitesRows";
 const SHOW_SPONSORED_PREF = "showSponsoredTopSites";
-// The default total number of sponsored top sites to fetch from Contile
-// and Pocket.
-const MAX_NUM_SPONSORED = 3;
-// Nimbus variable for the total number of sponsored top sites including
-// both Contile and Pocket sources.
+// The default total number of sponsored top sites to fetch from Contile.
+const MAX_NUM_SPONSORED = 0;
+// Nimbus variable for the total number of sponsored top sites.
 // The default will be `MAX_NUM_SPONSORED` if this variable is unspecified.
 const NIMBUS_VARIABLE_MAX_SPONSORED = "topSitesMaxSponsored";
 // Nimbus variable to allow more than two sponsored tiles from Contile to be
@@ -185,13 +183,7 @@ class TopSitesTelemetry {
   }
 
   setSponsoredTilesConfigured() {
-    const maxSponsored =
-      lazy.NimbusFeatures.pocketNewtab.getVariable(
-        NIMBUS_VARIABLE_MAX_SPONSORED
-      ) ?? MAX_NUM_SPONSORED;
-
-    this.sponsoredTilesConfigured = maxSponsored;
-    Glean.topsites.sponsoredTilesConfigured.set(maxSponsored);
+    this.sponsoredTilesConfigured = 0;
   }
 
   clearTilesForProvider(provider) {
@@ -432,11 +424,7 @@ export class ContileIntegration {
    * Determine number of Tiles to get from Contile
    */
   _getMaxNumFromContile() {
-    return (
-      lazy.NimbusFeatures.pocketNewtab.getVariable(
-        NIMBUS_VARIABLE_CONTILE_MAX_NUM_SPONSORED
-      ) ?? CONTILE_MAX_NUM_SPONSORED
-    );
+    return 0
   }
 
   async _fetchSites() {
@@ -676,128 +664,6 @@ export class TopSitesFeed {
 
     // Clear out the array of any previous defaults.
     DEFAULT_TOP_SITES.length = 0;
-
-    // Read defaults from contile.
-    const contileEnabled = lazy.NimbusFeatures.newtab.getVariable(
-      NIMBUS_VARIABLE_CONTILE_ENABLED
-    );
-
-    // Keep the number of positions in the array in sync with CONTILE_MAX_NUM_SPONSORED.
-    // sponsored_position is a 1-based index, and contilePositions is a 0-based index,
-    // so we need to add 1 to each of these.
-    // Also currently this does not work with SOV.
-    let contilePositions = lazy.NimbusFeatures.pocketNewtab
-      .getVariable(NIMBUS_VARIABLE_CONTILE_POSITIONS)
-      ?.split(",")
-      .map(item => parseInt(item, 10) + 1)
-      .filter(item => !Number.isNaN(item));
-    if (!contilePositions || contilePositions.length === 0) {
-      contilePositions = [1, 2];
-    }
-
-    let hasContileTiles = false;
-    if (contileEnabled) {
-      let contilePositionIndex = 0;
-      // We need to loop through potential spocs and set their positions.
-      // If we run out of spocs or positions, we stop.
-      // First, we need to know which array is shortest. This is our exit condition.
-      const minLength = Math.min(
-        contilePositions.length,
-        this._contile.sites.length
-      );
-      // Loop until we run out of spocs or positions.
-      for (let i = 0; i < minLength; i++) {
-        let site = this._contile.sites[i];
-        let hostname = shortURL(site);
-        let link = {
-          isDefault: true,
-          url: site.url,
-          hostname,
-          sendAttributionRequest: false,
-          label: site.name,
-          show_sponsored_label: hostname !== "yandex",
-          sponsored_position: contilePositions[contilePositionIndex++],
-          sponsored_click_url: site.click_url,
-          sponsored_impression_url: site.impression_url,
-          sponsored_tile_id: site.id,
-          partner: SPONSORED_TILE_PARTNER_AMP,
-        };
-        if (site.image_url && site.image_size >= MIN_FAVICON_SIZE) {
-          // Only use the image from Contile if it's hi-res, otherwise, fallback
-          // to the built-in favicons.
-          link.favicon = site.image_url;
-          link.faviconSize = site.image_size;
-        }
-        DEFAULT_TOP_SITES.push(link);
-      }
-      hasContileTiles = contilePositionIndex > 0;
-      //This is to catch where we receive 3 tiles but reduce to 2 early in the filtering, before blocked list applied.
-      this._telemetryUtility.determineFilteredTilesAndSetToOversold(
-        DEFAULT_TOP_SITES
-      );
-    }
-
-    // Read defaults from remote settings.
-    this._useRemoteSetting = true;
-    let remoteSettingData = await this._getRemoteConfig();
-
-    const sponsoredBlocklist = JSON.parse(
-      Services.prefs.getStringPref(TOP_SITES_BLOCKED_SPONSORS_PREF, "[]")
-    );
-
-    for (let siteData of remoteSettingData) {
-      let hostname = shortURL(siteData);
-      // Drop default sites when Contile already provided a sponsored one with
-      // the same host name.
-      if (
-        contileEnabled &&
-        DEFAULT_TOP_SITES.findIndex(site => site.hostname === hostname) > -1
-      ) {
-        continue;
-      }
-      // Also drop those sponsored sites that were blocked by the user before
-      // with the same hostname.
-      if (
-        siteData.sponsored_position &&
-        sponsoredBlocklist.includes(hostname)
-      ) {
-        continue;
-      }
-      let link = {
-        isDefault: true,
-        url: siteData.url,
-        hostname,
-        sendAttributionRequest: !!siteData.send_attribution_request,
-      };
-      if (siteData.url_urlbar_override) {
-        link.url_urlbar = siteData.url_urlbar_override;
-      }
-      if (siteData.title) {
-        link.label = siteData.title;
-      }
-      if (siteData.search_shortcut) {
-        link = await this.topSiteToSearchTopSite(link);
-      } else if (siteData.sponsored_position) {
-        if (contileEnabled && hasContileTiles) {
-          continue;
-        }
-        const {
-          sponsored_position,
-          sponsored_tile_id,
-          sponsored_impression_url,
-          sponsored_click_url,
-        } = siteData;
-        link = {
-          sponsored_position,
-          sponsored_tile_id,
-          sponsored_impression_url,
-          sponsored_click_url,
-          show_sponsored_label: link.hostname !== "yandex",
-          ...link,
-        };
-      }
-      DEFAULT_TOP_SITES.push(link);
-    }
 
     this.refresh({ broadcast: true, isStartup });
   }
@@ -1246,14 +1112,7 @@ export class TopSitesFeed {
    * @param {Array} links An array of sponsored links. Capping will be performed in-place.
    */
   _maybeCapSponsoredLinks(links) {
-    // Set maximum sponsored top sites
-    const maxSponsored =
-      lazy.NimbusFeatures.pocketNewtab.getVariable(
-        NIMBUS_VARIABLE_MAX_SPONSORED
-      ) ?? MAX_NUM_SPONSORED;
-    if (links.length > maxSponsored) {
-      links.length = maxSponsored;
-    }
+    links.length = 0;
   }
 
   /**
@@ -1266,90 +1125,7 @@ export class TopSitesFeed {
    * @returns {Array} An array of merged sponsored links.
    */
   _mergeSponsoredLinks(sponsoredLinks) {
-    const { positions: allocatedPositions, ready: sovReady } =
-      this.store.getState().TopSites.sov || {};
-    if (
-      !this._contile.sov ||
-      !sovReady ||
-      !lazy.NimbusFeatures.pocketNewtab.getVariable(
-        NIMBUS_VARIABLE_CONTILE_SOV_ENABLED
-      )
-    ) {
-      return Object.values(sponsoredLinks).flat();
-    }
-
-    // AMP links might have empty slots, remove them as SOV doesn't need those.
-    sponsoredLinks[SPONSORED_TILE_PARTNER_AMP] =
-      sponsoredLinks[SPONSORED_TILE_PARTNER_AMP].filter(Boolean);
-
     let sponsored = [];
-    let chosenPartners = [];
-
-    for (const allocation of allocatedPositions) {
-      let link = null;
-      const { assignedPartner } = allocation;
-      if (assignedPartner) {
-        // Unknown partners are allowed so that new parters can be added to Shepherd
-        // sooner without waiting for client changes.
-        link = sponsoredLinks[assignedPartner]?.shift();
-      }
-
-      if (!link) {
-        // If the chosen partner doesn't have a tile for this postion, choose any
-        // one from another group. For simplicity, we do _not_ do resampling here
-        // against the remaining partners.
-        for (const partner of SPONSORED_TILE_PARTNERS) {
-          if (
-            partner === assignedPartner ||
-            sponsoredLinks[partner].length === 0
-          ) {
-            continue;
-          }
-          link = sponsoredLinks[partner].shift();
-          break;
-        }
-
-        if (!link) {
-          // No more links to be added across all the partners, just return.
-          if (chosenPartners.length) {
-            Glean.newtab.sovAllocation.set(
-              chosenPartners.map(entry => JSON.stringify(entry))
-            );
-          }
-          return sponsored;
-        }
-      }
-
-      // Update the position fields. Note that postion is also 1-based in SOV.
-      link.sponsored_position = allocation.position;
-      if (link.pos !== undefined) {
-        // Pocket `pos` is 0-based.
-        link.pos = allocation.position - 1;
-      }
-      sponsored.push(link);
-
-      chosenPartners.push({
-        pos: allocation.position,
-        assigned: assignedPartner, // The assigned partner based on SOV
-        chosen: link.partner,
-      });
-    }
-    // Record chosen partners to glean
-    if (chosenPartners.length) {
-      Glean.newtab.sovAllocation.set(
-        chosenPartners.map(entry => JSON.stringify(entry))
-      );
-    }
-
-    // add the remaining contile sponsoredLinks when nimbus variable present
-    if (
-      lazy.NimbusFeatures.pocketNewtab.getVariable(
-        NIMBUS_VARIABLE_CONTILE_MAX_NUM_SPONSORED
-      )
-    ) {
-      return sponsored.concat(sponsoredLinks[SPONSORED_TILE_PARTNER_AMP]);
-    }
-
     return sponsored;
   }
 

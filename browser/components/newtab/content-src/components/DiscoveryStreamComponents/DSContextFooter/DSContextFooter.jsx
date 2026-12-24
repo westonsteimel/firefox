@@ -138,7 +138,7 @@ export class DSContextFooter extends React.PureComponent {
 }
 
 export const DSMessageFooter = props => {
-  const { context, context_type, saveToPocketCard } = props;
+  const { context, context_type} = props;
 
   const dsMessageLabel = DSMessageLabel({
     context,

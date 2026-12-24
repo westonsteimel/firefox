@@ -32,7 +32,6 @@ export class PrefsFeed {
     this._prefMap = prefMap;
     this._prefs = new Prefs();
     this.onExperimentUpdated = this.onExperimentUpdated.bind(this);
-    this.onPocketExperimentUpdated = this.onPocketExperimentUpdated.bind(this);
   }
 
   onPrefChanged(name, value) {
@@ -92,33 +91,9 @@ export class PrefsFeed {
     );
   }
 
-  /**
-   * Handler for Pocket specific experiment data updates.
-   */
-  onPocketExperimentUpdated(event, reason) {
-    const value = lazy.NimbusFeatures.pocketNewtab.getAllVariables() || {};
-    // Loaded experiments are set up inside init()
-    if (
-      reason !== "feature-experiment-loaded" &&
-      reason !== "feature-rollout-loaded"
-    ) {
-      this.store.dispatch(
-        ac.BroadcastToContent({
-          type: at.PREF_CHANGED,
-          data: {
-            name: "pocketConfig",
-            value,
-          },
-        })
-      );
-    }
-  }
-
   init() {
     this._prefs.observeBranch(this);
     lazy.NimbusFeatures.newtab.onUpdate(this.onExperimentUpdated);
-    lazy.NimbusFeatures.pocketNewtab.onUpdate(this.onPocketExperimentUpdated);
-
     this._storage = this.store.dbStorage.getDbTable("sectionPrefs");
 
     // Get the initial value of each activity stream pref
@@ -181,8 +156,6 @@ export class PrefsFeed {
 
     // Add experiment values and default values
     values.featureConfig = lazy.NimbusFeatures.newtab.getAllVariables() || {};
-    values.pocketConfig =
-      lazy.NimbusFeatures.pocketNewtab.getAllVariables() || {};
     this._setBoolPref(values, "logowordmark.alwaysVisible", false);
     this._setBoolPref(values, "feeds.section.topstories", false);
     this._setBoolPref(values, "discoverystream.enabled", false);
@@ -223,7 +196,6 @@ export class PrefsFeed {
   removeListeners() {
     this._prefs.ignoreBranch(this);
     lazy.NimbusFeatures.newtab.offUpdate(this.onExperimentUpdated);
-    lazy.NimbusFeatures.pocketNewtab.offUpdate(this.onPocketExperimentUpdated);
     if (this.geo === "") {
       Services.obs.removeObserver(this, lazy.Region.REGION_TOPIC);
     }

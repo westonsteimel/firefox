@@ -50,20 +50,11 @@ const REGION_BASIC_CONFIG =
 
 // Determine if spocs should be shown for a geo/locale
 function showSpocs({ geo }) {
-  const spocsGeoString =
-    lazy.NimbusFeatures.pocketNewtab.getVariable("regionSpocsConfig") || "";
-  const spocsGeo = spocsGeoString.split(",").map(s => s.trim());
-  return spocsGeo.includes(geo);
+  return false;
 }
 
 function showWeather({ geo }) {
-  const weatherGeoString =
-    lazy.NimbusFeatures.pocketNewtab.getVariable("regionWeatherConfig") || "";
-  const weatherGeo = weatherGeoString
-    .split(",")
-    .map(s => s.trim())
-    .filter(item => item);
-  return weatherGeo.includes(geo);
+  return false;
 }
 
 // Configure default Activity Stream prefs with a plain `value` or a `getValue`
@@ -410,28 +401,6 @@ export const PREFS_CONFIG = new Map([
     },
   ],
   [
-    "discoverystream.config",
-    {
-      title: "Configuration for the new pocket new tab",
-      getValue: () => {
-        return JSON.stringify({
-          api_key_pref: "extensions.pocket.oAuthConsumerKey",
-          collapsible: true,
-          enabled: true,
-        });
-      },
-    },
-  ],
-  [
-    "discoverystream.endpoints",
-    {
-      title:
-        "Endpoint prefixes (comma-separated) that are allowed to be requested",
-      value:
-        "https://getpocket.cdn.mozilla.net/,https://firefox-api-proxy.cdn.mozilla.net/,https://spocs.getpocket.com/",
-    },
-  ],
-  [
     "discoverystream.isCollectionDismissible",
     {
       title: "Allows Pocket story collections to be dismissed",
@@ -568,7 +537,7 @@ const FEEDS_DATA = [
     name: "discoverystreamfeed",
     factory: () => new lazy.DiscoveryStreamFeed(),
     title: "Handles new pocket ui for the new tab page",
-    value: true,
+    value: false,
   },
   {
     name: "wallpaperfeed",
@@ -580,7 +549,7 @@ const FEEDS_DATA = [
     name: "weatherfeed",
     factory: () => new lazy.WeatherFeed(),
     title: "Handles fetching and caching weather data",
-    value: true,
+    value: false,
   },
 ];
 

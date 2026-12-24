@@ -329,7 +329,6 @@ export class _CardGrid extends React.PureComponent {
       hideDescriptions,
       DiscoveryStream,
     } = this.props;
-    const { saveToPocketCard } = DiscoveryStream;
     const showRecentSaves = prefs.showRecentSaves && recentSavesEnabled;
     const isOnboardingExperienceDismissed =
       prefs[PREF_ONBOARDING_EXPERIENCE_DISMISSED];
@@ -370,7 +369,6 @@ export class _CardGrid extends React.PureComponent {
             context_type={rec.context_type}
             bookmarkGuid={rec.bookmarkGuid}
             is_collection={this.props.is_collection}
-            saveToPocketCard={saveToPocketCard}
             ctaButtonSponsors={ctaButtonSponsors}
             ctaButtonVariant={ctaButtonVariant}
             spocMessageVariant={spocMessageVariant}

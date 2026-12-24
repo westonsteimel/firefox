@@ -48,10 +48,10 @@ export class HighlightsFeed {
   }
 
   _dedupeKey(site) {
-    // Treat bookmarks, pocket, and downloaded items as un-dedupable, otherwise show one of a url
+    // Treat bookmarks and downloaded items as un-dedupable, otherwise show one of a url
     return (
       site &&
-      (site.pocket_id || site.type === "bookmark" || site.type === "download"
+      (site.type === "bookmark" || site.type === "download"
         ? {}
         : site.url)
     );
@@ -165,8 +165,6 @@ export class HighlightsFeed {
         !this.store.getState().Prefs.values[
           "section.highlights.includeVisited"
         ],
-      excludePocket:
-        !this.store.getState().Prefs.values["section.highlights.includePocket"],
     });
 
     if (
@@ -230,10 +228,9 @@ export class HighlightsFeed {
         hasImage: page.type !== "download", // Downloads do not have an image - all else types fall back to a screenshot
         hostname,
         type: page.type,
-        pocket_id: page.pocket_id,
       });
 
-      // Add the "bookmark", "pocket", or not-skipped "history"
+      // Add the "bookmark", or not-skipped "history"
       highlights.push(page);
       hosts.add(hostname);
 

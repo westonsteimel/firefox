@@ -81,7 +81,6 @@ export const DefaultMeta = ({
   context_type,
   sponsor,
   sponsored_by_override,
-  saveToPocketCard,
   ctaButtonVariant,
   dispatch,
   spocMessageVariant,
@@ -120,7 +119,6 @@ export const DefaultMeta = ({
       <DSMessageFooter
         context_type={context_type}
         context={null}
-        saveToPocketCard={saveToPocketCard}
       />
     )}
   </div>
@@ -347,7 +345,7 @@ export class _DSCard extends React.PureComponent {
       );
     }
 
-    const { isRecentSave, DiscoveryStream, saveToPocketCard } = this.props;
+    const { isRecentSave, DiscoveryStream} = this.props;
     let source = this.props.source || this.props.publisher;
     if (!source) {
       try {
@@ -356,7 +354,6 @@ export class _DSCard extends React.PureComponent {
     }
 
     const {
-      pocketButtonEnabled,
       hideDescriptions,
       compactImages,
       imageGradient,
@@ -463,39 +460,10 @@ export class _DSCard extends React.PureComponent {
           context_type={this.props.context_type}
           sponsor={this.props.sponsor}
           sponsored_by_override={this.props.sponsored_by_override}
-          saveToPocketCard={saveToPocketCard}
           ctaButtonVariant={ctaButtonVariant}
           dispatch={this.props.dispatch}
           spocMessageVariant={this.props.spocMessageVariant}
         />
-
-        <div className="card-stp-button-hover-background">
-          <div className="card-stp-button-position-wrapper">
-            {saveToPocketCard && <>{!this.props.flightId && stpButton()}</>}
-
-            <DSLinkMenu
-              id={this.props.id}
-              index={this.props.pos}
-              dispatch={this.props.dispatch}
-              url={this.props.url}
-              title={this.props.title}
-              source={source}
-              type={this.props.type}
-              pocket_id={this.props.pocket_id}
-              shim={this.props.shim}
-              bookmarkGuid={this.props.bookmarkGuid}
-              flightId={
-                !this.props.is_collection ? this.props.flightId : undefined
-              }
-              showPrivacyInfo={!!this.props.flightId}
-              onMenuUpdate={this.onMenuUpdate}
-              onMenuShow={this.onMenuShow}
-              saveToPocketCard={saveToPocketCard}
-              pocket_button_enabled={pocketButtonEnabled}
-              isRecentSave={isRecentSave}
-            />
-          </div>
-        </div>
       </article>
     );
   }
